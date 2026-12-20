@@ -20,6 +20,7 @@ import { useGetApiOpenVpnServersGetVpnServerId } from "../api/orval/vpn-servers/
 import { getCurrentUser, isAdmin } from "../utils/auth/authSelectors";
 import type { VpnServerResponse } from "../api/orvalModelShim";
 import { VpnServerType } from "../constants/vpnServerType";
+import FlagText from "../components/ui/FlagText";
 import { isNonAdminBlockedSubpath, isXrayBlockedSubpath } from "../utils/pihole/serverDetailsPaths";
 
 type Tab = {
@@ -140,7 +141,7 @@ export function ServerDetails() {
         <div>
             <h2>
                 Server Details for Server{" "}
-                {serverQuery.isLoading ? "…" : vpnServerName || vpnServerId}
+                {serverQuery.isLoading ? "…" : vpnServerName ? <FlagText text={vpnServerName} /> : vpnServerId}
             </h2>
 
             <div className="header-container">
