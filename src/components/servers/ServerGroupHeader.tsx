@@ -9,6 +9,7 @@ import {
   FaTrash,
   FaUser,
 } from "react-icons/fa";
+import FlagText from "../ui/FlagText";
 
 type Props = {
   name: string;
@@ -125,7 +126,7 @@ export const ServerGroupHeader: React.FC<Props> = ({
           </span>
           <span className="server-group-header__icon">{FaFolder({ className: "icon" })}</span>
           <span className="server-group-header__title">
-            <span className="server-group-header__name">{name}</span>
+            <span className="server-group-header__name"><FlagText text={name} /></span>
             <span
               className="server-group-header__meta"
               title={`${count} servers, ${connectedCount} online users`}

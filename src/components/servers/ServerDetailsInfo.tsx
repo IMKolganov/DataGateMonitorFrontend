@@ -5,6 +5,7 @@ import { RiBarChart2Line, RiHardDrive2Line } from "react-icons/ri";
 import { IoIosSpeedometer, IoMdPerson } from "react-icons/io";
 import type { VpnServerResponse, VpnServerWithStatusDto } from "../../api/orvalModelShim";
 import { VpnStackLogo } from "./VpnStackLogo";
+import FlagText from "../ui/FlagText";
 
 export type ConflogPayloadSummary = {
   application?: string | null;
@@ -108,7 +109,7 @@ const ServerDetailsInfo: React.FC<Props> = ({
       <div className="server-header">
         <div className="server-meta">
           <strong className="server-name">
-            {loading ? <Skeleton width={220} height={16} /> : (server?.serverName ?? "(unknown??)")}
+            {loading ? <Skeleton width={220} height={16} /> : <FlagText text={server?.serverName ?? "(unknown??)"} />}
           </strong>
         </div>
         <div className={`server-status ${isOnline ? "status-online" : "status-offline"}`}>

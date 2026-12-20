@@ -14,6 +14,7 @@ import { getRuntimeEnv } from "../utils/runtimeEnv";
 
 import "leaflet-defaulticon-compatibility";
 import "leaflet-defaulticon-compatibility/dist/leaflet-defaulticon-compatibility.css";
+import FlagText from "./ui/FlagText";
 
 const MARKER_BASE =
     "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x";
@@ -1145,7 +1146,7 @@ const VpnMap: React.FC<VpnMapProps> = ({
                 : serverLocation && (
                     <Marker position={serverLocation} icon={serverIcon}>
                       <Popup>
-                        <strong>{serverName ?? "VPN Server"}</strong>
+                        <strong><FlagText text={serverName ?? "VPN Server"} /></strong>
                         <br />
                         🌎 Location: {serverLocation[0]}, {serverLocation[1]}
                       </Popup>
