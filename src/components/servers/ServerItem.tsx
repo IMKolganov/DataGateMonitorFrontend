@@ -22,6 +22,7 @@ import type {
 import { getCurrentUser, isAdmin } from "../../utils/auth/authSelectors";
 import { vpnServerTypeLabel } from "../../constants/vpnServerType";
 import { VpnStackLogo } from "./VpnStackLogo";
+import FlagText from "../ui/FlagText";
 import { UNGROUPED_GROUP_ID, type GroupAssignTarget } from "../../utils/serverGroups";
 
 interface Props {
@@ -150,7 +151,7 @@ const ServerItem: React.FC<Props> = ({
             <div className="server-header">
                 <div className="server-info">
                     <strong className="server-name">
-                        ({vpnServerId !== 0 ? vpnServerId : resolvedId}) {name}
+                        ({vpnServerId !== 0 ? vpnServerId : resolvedId}) <FlagText text={name} />
                         <span className="server-connected-count" title="Connected clients">
                             ({connectedClients})
                         </span>

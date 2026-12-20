@@ -6,9 +6,11 @@
 }
 
 .servers-grid-groups {
+  /* Groups flow side by side so small groups don't leave a wide empty strip. */
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  flex-flow: row wrap;
+  align-items: flex-start;
+  gap: 20px 28px;
   min-width: 0;
 }
 
@@ -17,11 +19,13 @@
   flex-direction: column;
   gap: 10px;
   min-width: 0;
+  max-width: 100%;
+  flex: 0 1 auto;
 }
 
 .servers-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  display: flex;
+  flex-flow: row wrap;
   gap: 12px;
   align-items: stretch;
   margin: 0;
@@ -31,8 +35,9 @@
 
 .servers-grid > .server-item {
   margin: 0;
-  height: 100%;
   box-sizing: border-box;
+  flex: 0 1 300px;
+  min-width: min(100%, 260px);
 }
 
 .servers-grid-empty {
@@ -47,8 +52,20 @@
 }
 
 @media (max-width: 768px) {
+  .servers-grid-groups {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
   .servers-grid {
-    grid-template-columns: 1fr;
+    flex-direction: column;
+    flex-wrap: nowrap;
     gap: 10px;
+  }
+
+  .servers-grid > .server-item {
+    flex: 0 0 auto;
+    min-width: 0;
   }
 }
