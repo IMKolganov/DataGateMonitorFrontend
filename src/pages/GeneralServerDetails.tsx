@@ -11,6 +11,7 @@ import { gridFilterFields } from "../config/gridFilters.ts";
 import { useGridFilters } from "../hooks/useGridFilterStub.ts";
 import VpnMap from "../components/VpnMap";
 import ServerDetailsInfoDefault from "../components/servers/ServerDetailsInfo.tsx";
+import { findSameHostServices } from "../utils/xray/xrayNodeConfig";
 import { OpenVpnProcessControls } from "../components/servers/OpenVpnProcessControls.tsx";
 
 import {
@@ -101,6 +102,7 @@ const ServerDetailsInfo = ServerDetailsInfoDefault as ComponentType<{
     configPort?: number | null;
     latestConflogPayload?: ConflogPayload | null;
     quotaPlanLabels?: string[] | null;
+    sameHostServices?: ReturnType<typeof findSameHostServices>;
 }>;
 
 function getAllowedItemsByVpnServer(raw: unknown): QuotaPlanAllowedServerDto[] {
@@ -163,6 +165,16 @@ export function GeneralServerDetails() {
             payload?.openVpnServerWithStatuses ??
             [];
         return list.find((item) => item.vpnServerResponses?.vpnServer?.id === numericServerId);
+    }, [numericServerId, v3ServersWithStatusQuery.data]);
+
+    const sameHostServices = useMemo(() => {
+        const payload = unwrapMaybeApiResponse<VpnServerWithStatusesV3Response>(
+            v3ServersWithStatusQuery.data as never,
+        );
+        const list = payload?.vpnServerWithStatuses ?? payload?.openVpnServerWithStatuses ?? [];
+        const servers = list.flatMap((item) => (item.vpnServerResponses?.vpnServer ? [item.vpnServerResponses.vpnServer] : []));
+        const current = servers.find((s) => s.id === numericServerId);
+        return findSameHostServices(current, servers);
     }, [numericServerId, v3ServersWithStatusQuery.data]);
 
     const quotaViewOnly =
@@ -604,6 +616,7 @@ export function GeneralServerDetails() {
                 configPort={openVpnQueriesEnabled ? configPort : null}
                 latestConflogPayload={openVpnQueriesEnabled ? latestConflogPayload : null}
                 quotaPlanLabels={quotaPlanLabels}
+                sameHostServices={sameHostServices}
             />
 
             {canManage && openVpnQueriesEnabled && Number.isFinite(numericServerId) && (numericServerId ?? 0) > 0 ? (

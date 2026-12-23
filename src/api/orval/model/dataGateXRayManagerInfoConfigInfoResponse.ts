@@ -5,6 +5,7 @@
  * OpenAPI spec version: v1
  */
 import type { DataGateXRayManagerInfoXRayManagementInfoResponse } from './dataGateXRayManagerInfoXRayManagementInfoResponse';
+import type { DataGateXRayManagerInfoXrayNodeConfigResponse } from './dataGateXRayManagerInfoXrayNodeConfigResponse';
 
 export interface DataGateXRayManagerInfoConfigInfoResponse {
   /** @nullable */
@@ -29,4 +30,5 @@ export interface DataGateXRayManagerInfoConfigInfoResponse {
   xRayManagement?: DataGateXRayManagerInfoXRayManagementInfoResponse;
   /** @nullable */
   backendBaseUrl?: string | null;
+  node?: DataGateXRayManagerInfoXrayNodeConfigResponse;
 }
