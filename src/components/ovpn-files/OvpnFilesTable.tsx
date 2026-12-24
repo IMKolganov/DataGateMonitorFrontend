@@ -9,7 +9,7 @@ import type {
   DownloadFileResponse,
   DownloadFileResponseApiResponse,
 } from "../../api/orvalModelShim";
-import { usePostApiOpenVpnFilesRevokeFile, usePostApiOpenVpnFilesDownloadFile } from "../../api/orval/open-vpn-files/open-vpn-files.ts";
+import { usePostApiOpenVpnFilesRevokeFile, usePostApiOpenVpnFilesRevokeFileForce, usePostApiOpenVpnFilesDownloadFile } from "../../api/orval/open-vpn-files/open-vpn-files.ts";
 import { FaBan, FaDownload } from "react-icons/fa";
 import Chip from "@mui/material/Chip";
 import type { IssuedOvpnFileOrigin } from "../../api/localIssuance";
@@ -100,7 +100,6 @@ function revokeErrorMessage(err: unknown): string {
 }
 
 const CERTIFICATE_NOT_FOUND_CODE = "CERTIFICATE_NOT_FOUND";
-const FORCE_REVOKE_OPTIONS = { request: { params: { force: true } } };
 
 function isCertificateNotFound(err: unknown): boolean {
   const e = err as { response?: { status?: number; data?: { message?: string } } };
@@ -135,7 +134,7 @@ export function OvpnOriginLabels({ isLocal, isServiceProfile }: { isLocal: boole
 
 const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loading, origins }) => {
   const { mutateAsync: revokeMutate, isPending: revokePending } = usePostApiOpenVpnFilesRevokeFile();
-  const { mutateAsync: forceRevokeMutate } = usePostApiOpenVpnFilesRevokeFile(FORCE_REVOKE_OPTIONS);
+  const { mutateAsync: forceRevokeMutate } = usePostApiOpenVpnFilesRevokeFileForce();
   const { mutateAsync: downloadMutate, isPending: downloadPending } = usePostApiOpenVpnFilesDownloadFile();
 
   const [searchQuery, setSearchQuery] = useState("");
