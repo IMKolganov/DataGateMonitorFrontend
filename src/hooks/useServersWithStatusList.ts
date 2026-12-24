@@ -349,6 +349,9 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
     const acc: Record<number, ServiceStatusDto> = {};
 
     for (const s of servers) {
+      // Deleted servers are hidden from the list; their stale counters must not inflate the totals.
+      if (isVpnServerDeleted(s.raw)) continue;
+
       const id = s.id;
       const ws = pickServiceDataEntry(hub, id);
 
