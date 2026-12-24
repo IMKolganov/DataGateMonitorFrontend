@@ -20,6 +20,7 @@ import type { VpnServersDtoVpnServerDiscoveryDto } from "../api/orval/model/vpnS
 import "../css/ServerForm.css";
 import "../css/Settings.css";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
 function formatWhen(value?: string | null): string {
   if (!value) return "—";
   const d = new Date(value);
@@ -30,6 +31,7 @@ function formatWhen(value?: string | null): string {
  * Admin inbox of pending VPN self-announce discoveries.
  */
 export default function PendingServerDiscoveriesPage() {
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
@@ -80,7 +82,7 @@ export default function PendingServerDiscoveriesPage() {
 
   const reject = async (item: VpnServersDtoVpnServerDiscoveryDto) => {
     if (!item.id) return;
-    if (!window.confirm(`Reject discovery for ${item.apiUrl || "this server"}?`)) return;
+    if (!(await confirm({ message: `Reject discovery for ${item.apiUrl || "this server"}?`, tone: "danger", title: "Reject discovery", confirmLabel: "Reject" }))) return;
     try {
       await denyMutation.mutateAsync({ discoveryId: item.id, data: {} });
       toast.info("Discovery rejected");

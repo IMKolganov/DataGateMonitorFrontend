@@ -1,4 +1,5 @@
 import { FaServer, FaTrash } from "react-icons/fa";
+import { Modal } from "../../components/ui/Modal";
 import {
   useGetApiQuotaPlanAllowedServersGetByQuotaPlanIdQuotaPlanId,
   getGetApiQuotaPlanAllowedServersGetByQuotaPlanIdQuotaPlanIdQueryKey,
@@ -21,6 +22,7 @@ import { GridRowActions, RowActionButton } from "../../components/ui/GridRowActi
 import "../../css/Settings.css";
 import "../../css/Table.css";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 type Props = {
   isOpen: boolean;
   planId: number;
@@ -34,6 +36,7 @@ export function QuotaPlanAllowedServersModal({
   planName,
   onClose,
 }: Props) {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
 
   const { data: allowedData } =
@@ -90,8 +93,8 @@ export function QuotaPlanAllowedServersModal({
     );
   };
 
-  const handleRemove = (id: number) => {
-    if (!window.confirm("Remove this server from the allowed list?")) return;
+  const handleRemove = async (id: number) => {
+    if (!(await confirm({ message: "Remove this server from the allowed list?", tone: "danger", title: "Remove", confirmLabel: "Remove" }))) return;
     deleteMutation.mutate(
       { id },
       {
@@ -112,31 +115,20 @@ export function QuotaPlanAllowedServersModal({
   const getServerName = (vpnServerId: number) =>
     servers.find((s) => s.id === vpnServerId)?.serverName ?? `Server #${vpnServerId}`;
 
-  if (!isOpen) return null;
-
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div
-        className="modal-content quota-plan-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h3 className="settings-card__h3-with-icon">
-            <FaServer className="icon" aria-hidden />
-            <span>
-              Allowed servers: {planName}
-            </span>
-          </h3>
-          <button
-            type="button"
-            className="modal-close"
-            onClick={onClose}
-            aria-label="Close"
-          >
-            &times;
-          </button>
-        </div>
-        <div style={{ padding: 20 }}>
+    <Modal
+      open={isOpen}
+      title={`Allowed servers: ${planName}`}
+      icon={<FaServer />}
+      className="quota-plan-modal"
+      onClose={onClose}
+      footer={
+        <button type="button" className="btn secondary" onClick={onClose}>
+          Close
+        </button>
+      }
+    >
+        <div>
           <p className="settings-item-description" style={{ marginBottom: 12 }}>
             Servers on which this quota plan can be used. Add or remove below.
           </p>
@@ -205,8 +197,7 @@ export function QuotaPlanAllowedServersModal({
             </div>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }
 

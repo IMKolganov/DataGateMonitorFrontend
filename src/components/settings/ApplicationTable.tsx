@@ -13,6 +13,7 @@ import "../../css/Table.css";
 import { errorMessage } from "../../utils/errorMessage";
 import type { ServerGridPagination } from "../../hooks/useServerGridPagination";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 interface ApplicationTableProps {
   applications: ApplicationDto[];
   refreshApps: () => void;
@@ -35,6 +36,7 @@ const ApplicationTable: React.FC<ApplicationTableProps> = ({
   refreshApps,
   gridProps,
 }) => {
+  const confirm = useConfirm();
   const [copied, setCopied] = useState<string | null>(null);
 
   const revokeMutation = usePostApiApplicationsRevoke({
@@ -66,15 +68,13 @@ const ApplicationTable: React.FC<ApplicationTableProps> = ({
         return;
       }
 
-      const confirmed = window.confirm(
-        `Revoke API client "${row.name}"?\n\nExisting tokens may remain valid until they expire, but new tokens will not be issued.`,
-      );
+      const confirmed = (await confirm({ message: `Revoke API client "${row.name}"?\n\nExisting tokens may remain valid until they expire, but new tokens will not be issued.`, tone: "danger", title: "Revoke", confirmLabel: "Revoke" }));
       if (!confirmed) return;
 
       const body: RevokeApplicationRequest = { clientId: row.clientId };
       await revokeMutation.mutateAsync({ data: body });
     },
-    [revokeMutation],
+    [revokeMutation, confirm],
   );
 
   const rows = useMemo<AppRow[]>(

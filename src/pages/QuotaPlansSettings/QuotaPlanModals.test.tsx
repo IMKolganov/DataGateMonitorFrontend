@@ -60,6 +60,6 @@ describe("QuotaPlanAllowedServersModal", () => {
     );
     expect(screen.getByText(/Allowed servers: Gold/i)).toBeInTheDocument();
     expect(screen.getByRole("option", { name: /Add server…/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Close/i })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Close/i }).length).toBeGreaterThan(0);
   });
 });

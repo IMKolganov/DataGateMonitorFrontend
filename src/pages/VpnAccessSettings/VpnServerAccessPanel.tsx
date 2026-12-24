@@ -26,6 +26,7 @@ import { invalidateVpnAccessQueries } from "./invalidateVpnAccessQueries";
 import "../../css/Settings.css";
 import "../../css/Table.css";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 const ALLOW = 1 as EnumsVpnServerAccessRuleMode;
 const DENY = 2 as EnumsVpnServerAccessRuleMode;
 
@@ -50,6 +51,7 @@ type Props = {
  * Grant or block named users on one VPN server. Rules sit on top of the quota-plan allowlist.
  */
 export function VpnServerAccessPanel({ vpnServerId, title }: Props) {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [userSearch, setUserSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -165,8 +167,8 @@ export function VpnServerAccessPanel({ vpnServerId, title }: Props) {
     );
   };
 
-  const handleRemove = (id: number) => {
-    if (!window.confirm("Remove this rule? The quota plan alone will decide access.")) return;
+  const handleRemove = async (id: number) => {
+    if (!(await confirm({ message: "Remove this rule? The quota plan alone will decide access.", tone: "danger", title: "Remove", confirmLabel: "Remove" }))) return;
     deleteMutation.mutate(
       { id },
       {

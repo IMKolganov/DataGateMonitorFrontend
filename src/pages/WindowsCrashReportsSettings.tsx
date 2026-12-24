@@ -3,6 +3,7 @@ import axios from "axios";
 import { useQuery } from "@tanstack/react-query";
 import type { GridColDef } from "@mui/x-data-grid";
 import { FaBug, FaEye, FaSync, FaWindows } from "react-icons/fa";
+import { Modal } from "../components/ui/Modal";
 import Grid from "../components/ui/TableStyle.tsx";
 import CustomThemeProvider from "../components/ui/ThemeProvider.tsx";
 import { GridRowActions, RowActionButton } from "../components/ui/GridRowActions.tsx";
@@ -239,28 +240,19 @@ export default function WindowsCrashReportsSettings() {
       </CustomThemeProvider>
 
       {selectedCrash && (
-        <div className="modal-overlay" onClick={() => setSelectedCrash(null)}>
-          <div
-            className="modal-content"
-            style={{ maxWidth: 980, width: "100%" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header">
-              <h3 className="settings-card__h3-with-icon">
-                <FaBug className="icon" aria-hidden />
-                <span>Crash #{selectedCrash.id}</span>
-              </h3>
-              <button
-                type="button"
-                className="modal-close"
-                aria-label="Close"
-                onClick={() => setSelectedCrash(null)}
-              >
-                ×
-              </button>
-            </div>
-
-            <div style={{ padding: "0 20px 16px" }}>
+        <Modal
+          title={`Crash #${selectedCrash.id}`}
+          icon={<FaBug />}
+          tone="danger"
+          width={980}
+          onClose={() => setSelectedCrash(null)}
+          footer={
+            <button type="button" className="btn secondary" onClick={() => setSelectedCrash(null)}>
+              Close
+            </button>
+          }
+        >
+            <div>
               <dl className="user-detail-dl">
                 <dt>Received</dt>
                 <dd>{selectedCrash.receivedAt ? new Date(selectedCrash.receivedAt).toLocaleString() : "—"}</dd>
@@ -318,14 +310,7 @@ export default function WindowsCrashReportsSettings() {
                 {selectedCrash.payloadRaw || "—"}
               </pre>
             </div>
-
-            <div className="modal-actions" style={{ padding: "0 20px 20px" }}>
-              <button type="button" className="btn secondary" onClick={() => setSelectedCrash(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

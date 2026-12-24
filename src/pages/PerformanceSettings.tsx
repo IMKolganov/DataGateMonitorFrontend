@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from "react";
-import { FaCopy, FaSync, FaTachometerAlt, FaTrash } from "react-icons/fa";
+import { FaCopy, FaDatabase, FaSync, FaTachometerAlt, FaTrash } from "react-icons/fa";
 import type { GridColDef } from "@mui/x-data-grid";
 import Grid from "../components/ui/TableStyle.tsx";
 import CustomThemeProvider from "../components/ui/ThemeProvider.tsx";
@@ -19,6 +19,8 @@ import { errorMessage } from "../utils/errorMessage";
 import "../css/Settings.css";
 import "../css/Table.css";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
+import { Modal } from "../components/ui/Modal";
 const DEFAULT_LIMIT = 200;
 const POLL_MS = 5000;
 const TOP_SLOW_OPTIONS = [5, 10, 20, 50] as const;
@@ -52,6 +54,7 @@ const topSlowRowStyle: CSSProperties = {
 };
 
 export default function PerformanceSettings() {
+  const confirm = useConfirm();
   const [limit, setLimit] = useState(DEFAULT_LIMIT);
   const [limitInput, setLimitInput] = useState(String(DEFAULT_LIMIT));
   const [topSlowHttpTake, setTopSlowHttpTake] = useState<TopSlowTake>(5);
@@ -275,8 +278,8 @@ export default function PerformanceSettings() {
           type="button"
           className="btn danger"
           disabled={toolbarBusy}
-          onClick={() => {
-            if (window.confirm("Clear all HTTP and DB performance samples?")) {
+          onClick={async () => {
+            if ((await confirm({ message: "Clear all HTTP and DB performance samples?", tone: "danger", title: "Clear data", confirmLabel: "Clear" }))) {
               clearMutation.mutate();
             }
           }}
@@ -450,39 +453,31 @@ export default function PerformanceSettings() {
       </CustomThemeProvider>
 
       {selectedSql != null && (
-        <div className="modal-overlay" onClick={closeSqlDetail}>
-          <div
-            className="modal-content"
-            style={{ maxWidth: 980, width: "100%" }}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="perf-sql-detail-title"
-          >
-            <div className="modal-header">
-              <h3 id="perf-sql-detail-title">SQL detail</h3>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <button
-                  type="button"
-                  className="btn secondary"
-                  onClick={() => void copySelectedSql()}
-                  disabled={!formattedSelectedSql}
-                >
-                  <FaCopy className="icon" aria-hidden /> {sqlCopyStatus}
-                </button>
-                <button
-                  type="button"
-                  className="modal-close"
-                  aria-label="Close"
-                  onClick={closeSqlDetail}
-                >
-                  ×
-                </button>
-              </div>
-            </div>
+        <Modal
+          title="SQL detail"
+          icon={<FaDatabase />}
+          tone="info"
+          width={980}
+          onClose={closeSqlDetail}
+          footer={
+            <>
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() => void copySelectedSql()}
+                disabled={!formattedSelectedSql}
+              >
+                <FaCopy className="icon" aria-hidden /> {sqlCopyStatus}
+              </button>
+              <button type="button" className="btn secondary" onClick={closeSqlDetail}>
+                Close
+              </button>
+            </>
+          }
+        >
             <pre
               style={{
-                margin: "0 20px 20px",
+                margin: 0,
                 padding: 12,
                 overflow: "auto",
                 maxHeight: "70vh",
@@ -497,8 +492,7 @@ export default function PerformanceSettings() {
             >
               {formattedSelectedSql || "(empty)"}
             </pre>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

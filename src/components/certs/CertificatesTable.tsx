@@ -22,6 +22,7 @@ import {
   slicePageRows,
 } from "../../utils/gridPageSelection";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 type CertificatesTableProps = {
   certificates: Certificate[];
   vpnServerId: string | number;
@@ -69,6 +70,7 @@ const CertificatesTable: React.FC<CertificatesTableProps> = ({
   onRevoke,
   loading = false,
 }) => {
+  const confirm = useConfirm();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
   const [serialNumberQuery, setSerialNumberQuery] = useState("");
@@ -151,11 +153,9 @@ const CertificatesTable: React.FC<CertificatesTableProps> = ({
         unique.length <= 5
           ? unique.join(", ")
           : `${unique.slice(0, 3).join(", ")} and ${unique.length - 3} more`;
-      const confirmed = window.confirm(
-        unique.length === 1
+      const confirmed = (await confirm({ message: unique.length === 1
           ? `Are you sure you want to revoke certificate for ${unique[0]}?`
-          : `Are you sure you want to revoke ${unique.length} certificates?\n\n${preview}\n\nThis cannot be undone.`,
-      );
+          : `Are you sure you want to revoke ${unique.length} certificates?\n\n${preview}\n\nThis cannot be undone.`, tone: "danger", title: "Revoke", confirmLabel: "Revoke" }));
       if (!confirmed) return;
 
       setBulkRevoking(true);
@@ -188,7 +188,7 @@ const CertificatesTable: React.FC<CertificatesTableProps> = ({
         setBulkRevoking(false);
       }
     },
-    [vpnServerId, onRevoke, clearSelection],
+    [vpnServerId, onRevoke, clearSelection, confirm],
   );
 
   const handleRevoke = useCallback(

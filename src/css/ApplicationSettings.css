@@ -128,16 +128,6 @@
     color: var(--text-primary);
   }
 
-  .api-client-created-modal .modal-body {
-    padding: 16px 20px;
-  }
-
-  .api-client-created-modal .modal-actions {
-    padding: 0 20px 20px;
-    display: flex;
-    justify-content: flex-end;
-  }
-  
   .app-settings-description {
     color: #8b949e;
     font-size: var(--font-size-base);

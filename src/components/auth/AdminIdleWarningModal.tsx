@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { FaClock } from "react-icons/fa";
+import { Modal } from "../ui/Modal";
 import { logout } from "../../api/apirequest";
 import { formatRemainingTime } from "../../utils/auth/tokenExpiration";
 import {
@@ -7,7 +9,6 @@ import {
   type AdminIdleWarningDetail,
 } from "../../utils/auth/adminIdleSessionEvents";
 import { requestStaySignedIn } from "../../utils/auth/adminIdleSession";
-import { useLockMainScroll } from "../../hooks/useLockMainScroll";
 import "../../css/Settings.css";
 
 /**
@@ -17,7 +18,6 @@ export function AdminIdleWarningModal() {
   const [logoutAtMs, setLogoutAtMs] = useState<number | null>(null);
   const [remainingMs, setRemainingMs] = useState(0);
   const open = logoutAtMs != null;
-  useLockMainScroll(open);
 
   useEffect(() => {
     const onWarn = (ev: Event) => {
@@ -56,17 +56,25 @@ export function AdminIdleWarningModal() {
   if (!open) return null;
 
   return (
-    <div
-      className="modal-overlay idle-warning-overlay"
+    <Modal
+      top
       role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="idle-warn-title"
+      title="Session expiring soon"
+      icon={<FaClock />}
+      tone="warning"
+      width={440}
+      dismissible={false}
+      footer={
+        <>
+          <button type="button" className="btn secondary" onClick={() => logout()}>
+              Sign out
+            </button>
+            <button type="button" className="btn primary" onClick={() => requestStaySignedIn()}>
+              Stay signed in
+            </button>
+        </>
+      }
     >
-      <div className="modal-content" style={{ maxWidth: 440 }}>
-        <div className="modal-header">
-          <h3 id="idle-warn-title">Session expiring soon</h3>
-        </div>
-        <div className="modal-body" style={{ padding: "16px 20px" }}>
           <p className="settings-item-description" style={{ marginBottom: 12 }}>
             You will be signed out in <strong>{formatRemainingTime(remainingMs)}</strong> due to no recent API
             activity.
@@ -74,26 +82,6 @@ export function AdminIdleWarningModal() {
           <p className="settings-item-description" style={{ marginBottom: 0 }}>
             Stay signed in to keep working, or sign out now.
           </p>
-        </div>
-        <div
-          className="modal-footer"
-          style={{
-            display: "flex",
-            gap: 8,
-            justifyContent: "flex-end",
-            flexWrap: "wrap",
-            padding: "12px 20px 16px",
-            borderTop: "1px solid var(--border-color)",
-          }}
-        >
-          <button type="button" className="btn secondary" onClick={() => logout()}>
-            Sign out
-          </button>
-          <button type="button" className="btn primary" onClick={() => requestStaySignedIn()}>
-            Stay signed in
-          </button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

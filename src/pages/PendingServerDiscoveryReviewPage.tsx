@@ -31,10 +31,12 @@ import { formatFingerprint, useDiscoveryNodeKey } from "../api/localIssuance";
 import "../css/ServerForm.css";
 import "../css/Settings.css";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
 /**
  * Review / approve-with-edit / reject a single pending VPN discovery.
  */
 export default function PendingServerDiscoveryReviewPage() {
+  const confirm = useConfirm();
   const { discoveryId: discoveryIdParam } = useParams<{ discoveryId: string }>();
   const discoveryId = Number(discoveryIdParam);
   const navigate = useNavigate();
@@ -191,7 +193,7 @@ export default function PendingServerDiscoveryReviewPage() {
 
   const handleReject = async () => {
     if (!discovery?.id || busy) return;
-    if (!window.confirm(`Reject discovery for ${discovery.apiUrl || "this server"}?`)) return;
+    if (!(await confirm({ message: `Reject discovery for ${discovery.apiUrl || "this server"}?`, tone: "danger", title: "Reject discovery", confirmLabel: "Reject" }))) return;
     try {
       await denyMutation.mutateAsync({ discoveryId: discovery.id, data: {} });
       toast.info("Discovery rejected");
