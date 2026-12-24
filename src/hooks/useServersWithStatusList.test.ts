@@ -181,6 +181,17 @@ describe("useServersWithStatusList", () => {
     expect(result.current.sections.some((s) => s.key === "deleted")).toBe(false);
   });
 
+  it("excludes deleted servers from the service control totals", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const { result } = renderHook(() => useServersWithStatusList(), {
+      wrapper: wrapper(queryClient),
+    });
+
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const ids = Object.keys(result.current.normalizedServiceControlsData).map(Number).sort();
+    expect(ids).toEqual([1, 3]);
+  });
+
   it("does not request deleted servers for non-admins", async () => {
     authState.admin = false;
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
