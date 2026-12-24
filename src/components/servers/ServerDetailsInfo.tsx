@@ -6,6 +6,9 @@ import { IoIosSpeedometer, IoMdPerson } from "react-icons/io";
 import type { VpnServerResponse, VpnServerWithStatusDto } from "../../api/orvalModelShim";
 import { VpnStackLogo } from "./VpnStackLogo";
 import FlagText from "../ui/FlagText";
+import { XrayNodeConfigPanel } from "./XrayNodeConfigPanel";
+import { VpnServerType } from "../../constants/vpnServerType";
+import type { SameHostService } from "../../utils/xray/xrayNodeConfig";
 
 export type ConflogPayloadSummary = {
   application?: string | null;
@@ -36,6 +39,8 @@ interface Props {
   latestConflogPayload?: ConflogPayloadSummary | null;
   /** Quota plan names this server is allowed for (from quota-plan-allowed-servers) */
   quotaPlanLabels?: string[] | null;
+  /** Other registered services sharing this server's API host (e.g. OpenVPN next to Xray). */
+  sameHostServices?: SameHostService[];
 }
 
 /** Simple shimmer skeleton */
@@ -55,6 +60,7 @@ const ServerDetailsInfo: React.FC<Props> = ({
   configPort,
   latestConflogPayload,
   quotaPlanLabels,
+  sameHostServices,
 }) => {
   // When loading, we still render the layout with skeletons
   const safe = serverInfo ?? {};
@@ -372,6 +378,15 @@ const ServerDetailsInfo: React.FC<Props> = ({
           </>
         )}
       </div>
+
+      {server?.serverType === VpnServerType.Xray && (
+        <XrayNodeConfigPanel
+          node={server.xrayNode ?? null}
+          updatedAt={server.xrayNodeConfigUpdatedAt ?? null}
+          sameHostServices={sameHostServices}
+          loading={loading}
+        />
+      )}
 
       <div className="server-tags-block">
         <div className="detail-row-tags-heading">

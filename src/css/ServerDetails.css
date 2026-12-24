@@ -427,3 +427,10 @@
   margin: 4px 0 0;
   font-size: var(--font-size-sm);
 }
+
+/* Xray node configuration panel (General tab) */
+.xray-node-config { margin-top: 16px; }
+.xray-node-config h3 { margin: 0 0 8px; font-size: 1rem; }
+.xray-node-unknown { opacity: 0.8; margin: 0; }
+.xray-node-warn { color: #d29922; }
+.xray-node-inbounds ul { margin: 0; padding-left: 18px; }

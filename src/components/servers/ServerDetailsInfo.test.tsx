@@ -47,4 +47,38 @@ describe("ServerDetailsInfo", () => {
     );
     expect(screen.getAllByLabelText("loading").length).toBeGreaterThan(0);
   });
+  it("shows the Xray config panel for Xray servers: Unknown for old nodes, details when reported", () => {
+    const base = { id: 9, serverName: "X-9", isOnline: true, serverType: 1, apiUrl: "https://xray.example" };
+    const { rerender } = render(
+      <ServerDetailsInfo
+        toHumanReadableSize={(n) => `${n} B`}
+        serverInfo={{ vpnServerResponses: { vpnServer: base } }}
+      />,
+    );
+    expect(screen.getByTestId("xray-node-config").textContent).toContain("Unknown");
+
+    rerender(
+      <ServerDetailsInfo
+        toHumanReadableSize={(n) => `${n} B`}
+        serverInfo={{
+          vpnServerResponses: {
+            vpnServer: { ...base, xrayNode: { transportMode: "reality", xhttp: { requested: false, present: false } } },
+          },
+        }}
+      />,
+    );
+    const text = screen.getByTestId("xray-node-config").textContent ?? "";
+    expect(text).toContain("REALITY");
+    expect(text).toContain("Disabled");
+  });
+
+  it("does not show the Xray config panel for OpenVPN servers", () => {
+    render(
+      <ServerDetailsInfo
+        toHumanReadableSize={(n) => `${n} B`}
+        serverInfo={{ vpnServerResponses: { vpnServer: { id: 1, serverName: "O", serverType: 0 } } }}
+      />,
+    );
+    expect(screen.queryByTestId("xray-node-config")).toBeNull();
+  });
 });

@@ -4,6 +4,7 @@
  * OpenVPN Gate Monitor API
  * OpenAPI spec version: v1
  */
+import type { DataGateXRayManagerInfoXrayNodeConfigResponse } from './dataGateXRayManagerInfoXrayNodeConfigResponse';
 import type { EnumsVpnServerType } from './enumsVpnServerType';
 import type { VpnServersDtoQuotaPlanGroupDto } from './vpnServersDtoQuotaPlanGroupDto';
 
@@ -43,4 +44,7 @@ export interface VpnServersDtoVpnServerV2Dto {
   /** @nullable */
   xrayClientsPollError?: string | null;
   isDisabled?: boolean;
+  xrayNode?: DataGateXRayManagerInfoXrayNodeConfigResponse;
+  /** @nullable */
+  xrayNodeConfigUpdatedAt?: string | null;
 }

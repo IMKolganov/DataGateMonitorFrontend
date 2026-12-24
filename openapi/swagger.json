@@ -21528,6 +21528,9 @@
           "backendBaseUrl": {
             "type": "string",
             "nullable": true
+          },
+          "node": {
+            "$ref": "#/components/schemas/DataGateXRayManager.Info.XrayNodeConfigResponse"
           }
         },
         "additionalProperties": false
@@ -21573,6 +21576,177 @@
             "nullable": true
           },
           "inboundTag": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DataGateXRayManager.Info.XrayInboundInfo": {
+        "type": "object",
+        "properties": {
+          "tag": {
+            "type": "string",
+            "nullable": true
+          },
+          "protocol": {
+            "type": "string",
+            "nullable": true
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "network": {
+            "type": "string",
+            "nullable": true
+          },
+          "security": {
+            "type": "string",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "mode": {
+            "type": "string",
+            "nullable": true
+          },
+          "alpn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "serverNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "realityDest": {
+            "type": "string",
+            "nullable": true
+          },
+          "acceptProxyProtocol": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DataGateXRayManager.Info.XrayNodeConfigResponse": {
+        "type": "object",
+        "properties": {
+          "configSource": {
+            "type": "string",
+            "nullable": true
+          },
+          "transportMode": {
+            "type": "string",
+            "nullable": true
+          },
+          "coreVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "acceptProxyProtocol": {
+            "type": "boolean"
+          },
+          "tcpKeepAliveIdleSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "tcpKeepAliveIntervalSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "onlineSessionStaleAfterSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "clientLinkTransportConfigured": {
+            "type": "string",
+            "nullable": true
+          },
+          "clientLinkTransportEffective": {
+            "type": "string",
+            "nullable": true
+          },
+          "xhttp": {
+            "$ref": "#/components/schemas/DataGateXRayManager.Info.XrayXhttpInfo"
+          },
+          "domain": {
+            "type": "string",
+            "nullable": true
+          },
+          "clientFlow": {
+            "type": "string",
+            "nullable": true
+          },
+          "dnsIdentityEnabled": {
+            "type": "boolean"
+          },
+          "dnsIdentitySubnet": {
+            "type": "string",
+            "nullable": true
+          },
+          "dnsIdentityInterface": {
+            "type": "string",
+            "nullable": true
+          },
+          "blocklistRuleCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "inbounds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DataGateXRayManager.Info.XrayInboundInfo"
+            },
+            "nullable": true
+          },
+          "configReadError": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DataGateXRayManager.Info.XrayXhttpInfo": {
+        "type": "object",
+        "properties": {
+          "requested": {
+            "type": "boolean"
+          },
+          "present": {
+            "type": "boolean"
+          },
+          "tag": {
+            "type": "string",
+            "nullable": true
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "nullable": true
+          },
+          "mode": {
+            "type": "string",
+            "nullable": true
+          },
+          "security": {
             "type": "string",
             "nullable": true
           }
@@ -26938,6 +27112,14 @@
           },
           "isDisabled": {
             "type": "boolean"
+          },
+          "xrayNode": {
+            "$ref": "#/components/schemas/DataGateXRayManager.Info.XrayNodeConfigResponse"
+          },
+          "xrayNodeConfigUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -27041,6 +27223,14 @@
           },
           "isDisabled": {
             "type": "boolean"
+          },
+          "xrayNode": {
+            "$ref": "#/components/schemas/DataGateXRayManager.Info.XrayNodeConfigResponse"
+          },
+          "xrayNodeConfigUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           }
         },
         "additionalProperties": false
