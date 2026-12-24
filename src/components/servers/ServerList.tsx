@@ -89,6 +89,7 @@ import {
   useCurrentUserConnectedServerIds,
 } from "../../hooks/useCurrentUserConnectedServerIds";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 type ServerListProps = {
   onHideList?: () => void;
   /** Hide Service Controls (e.g. when another tab already shows them). */
@@ -96,6 +97,7 @@ type ServerListProps = {
 };
 
 const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls = false }) => {
+  const confirm = useConfirm();
   const {
     canManage: canAddServer,
     servers,
@@ -264,7 +266,7 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
   };
 
   const deleteGroup = async (id: number, name: string) => {
-    if (!window.confirm(`Delete "${name}"? Servers will become ungrouped.`)) return;
+    if (!(await confirm({ message: `Delete "${name}"? Servers will become ungrouped.`, tone: "danger", title: "Delete", confirmLabel: "Delete" }))) return;
     try {
       await deleteGroupMutation.mutateAsync({ id });
       toast.success("Group deleted");
@@ -284,9 +286,7 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
         target === UNGROUPED_GROUP_ID
           ? "Ungrouped"
           : groups.find((g) => g.id === target)?.name?.trim() || "this group";
-      const ok = window.confirm(
-        `"${serverName}" is in "${from.name?.trim() || `Group ${from.id}`}". Move it to ${targetLabel}?`,
-      );
+      const ok = (await confirm({ message: `"${serverName}" is in "${from.name?.trim() || `Group ${from.id}`}". Move it to ${targetLabel}?`, tone: "info", title: "Move server", confirmLabel: "Move" }));
       if (!ok) return;
     }
     try {

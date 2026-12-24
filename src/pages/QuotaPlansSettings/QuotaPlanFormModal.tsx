@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { FaEdit, FaPlus, FaSave, FaTimes } from "react-icons/fa";
+import { Modal } from "../../components/ui/Modal";
 import type {
   CreateOrUpdateQuotaPlanRequest,
   QuotaPlanDto,
@@ -102,17 +103,13 @@ export function QuotaPlanFormModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content quota-plan-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3 className="settings-card__h3-with-icon">
-            {editPlan ? <FaEdit className="icon" aria-hidden /> : <FaPlus className="icon" aria-hidden />}
-            <span>{editPlan ? "Edit quota plan" : "Add quota plan"}</span>
-          </h3>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
-            ×
-          </button>
-        </div>
+    <Modal
+      title={editPlan ? "Edit quota plan" : "Add quota plan"}
+      icon={editPlan ? <FaEdit /> : <FaPlus />}
+      flush
+      className="quota-plan-modal"
+      onClose={onClose}
+    >
         <form id="quota-plan-form" onSubmit={handleSubmit}>
           {editPlan?.id != null && (
             <input type="hidden" name="id" value={editPlan.id} readOnly />
@@ -256,7 +253,6 @@ export function QuotaPlanFormModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }

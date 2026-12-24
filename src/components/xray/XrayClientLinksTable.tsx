@@ -27,6 +27,7 @@ import {
 } from "../../utils/gridPageSelection";
 import "../../css/Table.css";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 const safeFormatDate = (input?: string | null): string => {
   if (!input) return "";
   const date = new Date(input);
@@ -63,6 +64,7 @@ type LinkRow = {
 };
 
 const XrayClientLinksTable: React.FC<Props> = ({ links, vpnServerId, onRevoke, loading }) => {
+  const confirm = useConfirm();
   const [searchQuery, setSearchQuery] = useState("");
   const [issuedToFilter, setIssuedToFilter] = useState("");
   const [bulkProgress, setBulkProgress] = useState<{ done: number; total: number } | null>(null);
@@ -145,12 +147,10 @@ const XrayClientLinksTable: React.FC<Props> = ({ links, vpnServerId, onRevoke, l
         labels.length <= 5
           ? labels.join(", ")
           : `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more`;
-      const confirmed = window.confirm(
-        confirmMessage ??
+      const confirmed = (await confirm({ message: confirmMessage ??
           (unique.length === 1
             ? `Revoke VLESS client link for ${labels[0]}?`
-            : `Revoke ${unique.length} VLESS client links?\n\n${preview}\n\nThis cannot be undone.`),
-      );
+            : `Revoke ${unique.length} VLESS client links?\n\n${preview}\n\nThis cannot be undone.`), tone: "danger", title: "Revoke", confirmLabel: "Revoke" }));
       if (!confirmed) return;
 
       setBulkProgress({ done: 0, total: unique.length });
@@ -187,7 +187,7 @@ const XrayClientLinksTable: React.FC<Props> = ({ links, vpnServerId, onRevoke, l
         setBulkProgress(null);
       }
     },
-    [vpnServerId, onRevoke, clearSelection],
+    [vpnServerId, onRevoke, clearSelection, confirm],
   );
 
   const handleRevoke = useCallback(

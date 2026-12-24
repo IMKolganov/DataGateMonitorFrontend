@@ -12,6 +12,7 @@ import type {
 import "../css/StatusStreamLogs.css";
 import { VpnServerType, vpnServerTypeLabel } from "../constants/vpnServerType";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
 const STORAGE_KEY = "status-stream-logs:v2";
 const INITIAL_FETCH_LIMIT = 300;
 const INCREMENTAL_FETCH_LIMIT = 60;
@@ -347,6 +348,7 @@ function renderSlowServerList(items: SlowServerAggregate[]) {
 }
 
 export default function StatusStreamLogs() {
+  const confirm = useConfirm();
   const [logs, setLogs] = useState<VpnServersResponsesStatusStreamLogEntryResponse[]>(() => loadStoredLogs());
   const [loading, setLoading] = useState(false);
   const [clearingServerLogs, setClearingServerLogs] = useState(false);
@@ -439,9 +441,7 @@ export default function StatusStreamLogs() {
   };
 
   const clearServerLogs = useCallback(async () => {
-    const confirmed = window.confirm(
-      "Clear status-stream logs on backend too? This removes shared history for all clients.",
-    );
+    const confirmed = (await confirm({ message: "Clear status-stream logs on backend too? This removes shared history for all clients.", tone: "danger", title: "Clear data", confirmLabel: "Clear" }));
     if (!confirmed) return;
 
     setClearingServerLogs(true);
@@ -456,7 +456,7 @@ export default function StatusStreamLogs() {
     } finally {
       setClearingServerLogs(false);
     }
-  }, [fetchLogs]);
+  }, [fetchLogs, confirm]);
 
   return (
     <div className="status-stream-logs-page">

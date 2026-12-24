@@ -21,6 +21,7 @@ import { GridRowActions, RowActionButton } from "../../components/ui/GridRowActi
 import "../../css/Settings.css";
 import "../../css/Table.css";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 const ALLOW = 1 as EnumsVpnServerAccessRuleMode;
 const DENY = 2 as EnumsVpnServerAccessRuleMode;
 
@@ -39,6 +40,7 @@ type Props = {
  * removes one the plan would otherwise allow.
  */
 export function UserVpnServerAccessRulesSection({ userId }: Props) {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [serverToAdd, setServerToAdd] = useState("");
   const [modeToAdd, setModeToAdd] = useState<EnumsVpnServerAccessRuleMode>(ALLOW);
@@ -104,8 +106,8 @@ export function UserVpnServerAccessRulesSection({ userId }: Props) {
     );
   };
 
-  const handleRemove = (id: number) => {
-    if (!window.confirm("Remove this rule? The quota plan alone will decide access.")) return;
+  const handleRemove = async (id: number) => {
+    if (!(await confirm({ message: "Remove this rule? The quota plan alone will decide access.", tone: "danger", title: "Remove", confirmLabel: "Remove" }))) return;
     deleteMutation.mutate(
       { id },
       {

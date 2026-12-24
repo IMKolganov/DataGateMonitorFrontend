@@ -1,4 +1,5 @@
 import { FaClipboardList, FaEdit, FaSave, FaTimes } from "react-icons/fa";
+import { Modal } from "../../components/ui/Modal";
 import type {
   CreateOrUpdateUserQuotaPlanRequest,
   UserQuotaPlanDto,
@@ -72,20 +73,13 @@ export function UserQuotaPlanAssignmentModal({
   };
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div
-        className="modal-content quota-plan-modal"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="modal-header">
-          <h3 className="settings-card__h3-with-icon">
-            {isEdit ? <FaEdit className="icon" aria-hidden /> : <FaClipboardList className="icon" aria-hidden />}
-            <span>{isEdit ? "Edit assignment" : "Assign quota plan"}</span>
-          </h3>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
-            &times;
-          </button>
-        </div>
+    <Modal
+      title={isEdit ? "Edit assignment" : "Assign quota plan"}
+      icon={isEdit ? <FaEdit /> : <FaClipboardList />}
+      flush
+      className="quota-plan-modal"
+      onClose={onClose}
+    >
         <form id="user-quota-assignment-form" onSubmit={handleSubmit}>
           <div className="form-row">
             <label htmlFor="user-quota-plan">Quota plan</label>
@@ -146,8 +140,7 @@ export function UserQuotaPlanAssignmentModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   );
 }
 

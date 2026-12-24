@@ -98,7 +98,7 @@ describe("OpenVpnProcessControls", () => {
     fireEvent.click(killBtn);
     fireEvent.click(killBtn);
 
-    expect(killFn).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(killFn).toHaveBeenCalledTimes(1));
     expect(restartFn).not.toHaveBeenCalled();
     expect(await screen.findByRole("button", { name: /Stopping/i })).toBeDisabled();
     expect(screen.getByRole("button", { name: /^Restart$/i })).toBeDisabled();
