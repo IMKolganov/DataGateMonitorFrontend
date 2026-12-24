@@ -9,7 +9,7 @@ import type {
   DownloadFileResponse,
   DownloadFileResponseApiResponse,
 } from "../../api/orvalModelShim";
-import { usePostApiOpenVpnFilesRevokeFile, usePostApiOpenVpnFilesDownloadFile } from "../../api/orval/open-vpn-files/open-vpn-files.ts";
+import { usePostApiOpenVpnFilesRevokeFile, usePostApiOpenVpnFilesRevokeFileForce, usePostApiOpenVpnFilesDownloadFile } from "../../api/orval/open-vpn-files/open-vpn-files.ts";
 import { FaBan, FaDownload } from "react-icons/fa";
 import Chip from "@mui/material/Chip";
 import type { IssuedOvpnFileOrigin } from "../../api/localIssuance";
@@ -99,6 +99,13 @@ function revokeErrorMessage(err: unknown): string {
   return e.response?.data?.message || e.message || "Error revoking OVPN file.";
 }
 
+const CERTIFICATE_NOT_FOUND_CODE = "CERTIFICATE_NOT_FOUND";
+
+function isCertificateNotFound(err: unknown): boolean {
+  const e = err as { response?: { status?: number; data?: { message?: string } } };
+  return e.response?.status === 409 && !!e.response.data?.message?.startsWith(CERTIFICATE_NOT_FOUND_CODE);
+}
+
 export function OvpnOriginLabels({ isLocal, isServiceProfile }: { isLocal: boolean; isServiceProfile: boolean }) {
   if (!isLocal && !isServiceProfile) return <span style={{ color: "var(--text-muted)" }}>Dashboard</span>;
   return (
@@ -127,6 +134,7 @@ export function OvpnOriginLabels({ isLocal, isServiceProfile }: { isLocal: boole
 
 const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loading, origins }) => {
   const { mutateAsync: revokeMutate, isPending: revokePending } = usePostApiOpenVpnFilesRevokeFile();
+  const { mutateAsync: forceRevokeMutate } = usePostApiOpenVpnFilesRevokeFileForce();
   const { mutateAsync: downloadMutate, isPending: downloadPending } = usePostApiOpenVpnFilesDownloadFile();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -244,7 +252,18 @@ const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loa
               ovpnFileId: row.numericId!,
               commonName: row.commonName,
             };
-            await revokeMutate({ data });
+            try {
+              await revokeMutate({ data });
+            } catch (err: unknown) {
+              if (!isCertificateNotFound(err)) throw err;
+              const label = row.commonName || row.fileName || String(row.numericId);
+              const revokeAnyway = window.confirm(
+                `The certificate for ${label} was not found on the VPN server, so it cannot be revoked there.\n\n` +
+                  `Revoke anyway? The profile will be marked as revoked and moved to the revoked files.`,
+              );
+              if (!revokeAnyway) throw new Error("Skipped: certificate not found on the VPN server.");
+              await forceRevokeMutate({ data });
+            }
           } catch (err: unknown) {
             failures.push(`${row.commonName || row.id}: ${revokeErrorMessage(err)}`);
           }
@@ -268,7 +287,7 @@ const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loa
         setBulkProgress(null);
       }
     },
-    [vpnServerId, revokeMutate, onRevoke, clearSelection],
+    [vpnServerId, revokeMutate, forceRevokeMutate, onRevoke, clearSelection],
   );
 
   const handleRevoke = useCallback(

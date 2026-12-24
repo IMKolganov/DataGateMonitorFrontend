@@ -771,6 +771,67 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       > => {
       return useMutation(getPostApiOpenVpnFilesRevokeFileMutationOptions(options), queryClient);
     }
+    export const postApiOpenVpnFilesRevokeFileForce = (
+    openVpnFilesRequestsRevokeFileRequest?: OpenVpnFilesRequestsRevokeFileRequest,
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiOpenVpnFilesResponsesOvpnFileResponse>(
+      {url: `/api/open-vpn-files/revoke-file-force`, method: 'POST',
+      headers: {'Content-Type': 'application/json-patch+json', },
+      data: openVpnFilesRequestsRevokeFileRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPostApiOpenVpnFilesRevokeFileForceMutationKey = () => ['postApiOpenVpnFilesRevokeFileForce'] as const;
+
+export const getPostApiOpenVpnFilesRevokeFileForceMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiOpenVpnFilesRevokeFileForce>>, TError,PostApiOpenVpnFilesRevokeFileForceMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiOpenVpnFilesRevokeFileForce>>, TError,PostApiOpenVpnFilesRevokeFileForceMutationVariables, TContext> => {
+
+const mutationKey = getPostApiOpenVpnFilesRevokeFileForceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiOpenVpnFilesRevokeFileForce>>, PostApiOpenVpnFilesRevokeFileForceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApiOpenVpnFilesRevokeFileForce(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiOpenVpnFilesRevokeFileForceMutationResult = NonNullable<Awaited<ReturnType<typeof postApiOpenVpnFilesRevokeFileForce>>>
+    export type PostApiOpenVpnFilesRevokeFileForceMutationBody = OpenVpnFilesRequestsRevokeFileRequest | undefined
+    export type PostApiOpenVpnFilesRevokeFileForceMutationError = unknown
+    export type PostApiOpenVpnFilesRevokeFileForceMutationVariables = {data?: OpenVpnFilesRequestsRevokeFileRequest}
+
+    export const usePostApiOpenVpnFilesRevokeFileForce = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiOpenVpnFilesRevokeFileForce>>, TError,PostApiOpenVpnFilesRevokeFileForceMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiOpenVpnFilesRevokeFileForce>>,
+        TError,
+        PostApiOpenVpnFilesRevokeFileForceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostApiOpenVpnFilesRevokeFileForceMutationOptions(options), queryClient);
+    }
     export const postApiOpenVpnFilesDownloadFile = (
     openVpnFilesRequestsDownloadFileRequest?: OpenVpnFilesRequestsDownloadFileRequest,
  options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
