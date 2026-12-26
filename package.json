@@ -1,7 +1,7 @@
 {
   "name": "datagate-monitor-frontend-vite",
   "private": true,
-  "version": "1.4.100",
+  "version": "1.4.101",
   "type": "module",
   "engines": {
     "node": ">=24.14.0"
