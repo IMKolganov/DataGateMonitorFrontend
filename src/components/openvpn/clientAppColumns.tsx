@@ -28,7 +28,7 @@ function ClientAppsCell({ apps }: { apps: ClientAppInfoDto[] }) {
             {index > 0 ? ", " : ""}
             {app.isOutdated ? (
               <span role="img" aria-label={warning} title={warning} style={{ marginRight: 4 }}>
-                <FaExclamationTriangle aria-hidden style={{ color: "#d29922", verticalAlign: "-2px" }} />
+                <FaExclamationTriangle aria-hidden style={{ color: "#d29922", display: "inline-block", verticalAlign: "-2px" }} />
               </span>
             ) : null}
             {formatClientApp(app.raw)}
@@ -45,7 +45,7 @@ export const clientAppColumns: GridColDef[] = [
     field: "clientApp",
     headerName: "Client",
     flex: 0.6,
-    minWidth: 190,
+    minWidth: 230,
     renderCell: (params) => (
       <ClientAppsCell apps={(params.row as { clientApps?: ClientAppInfoDto[] }).clientApps ?? []} />
     ),
