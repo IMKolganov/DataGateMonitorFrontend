@@ -325,7 +325,10 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
     const activeGroup = parseGroupDragId(String(active.id));
     const overGroup = parseGroupDragId(String(over.id));
     if (activeGroup != null && overGroup != null) {
-      const namedIds = sections.filter((s) => typeof s.key === "number").map((s) => s.key as number);
+      // Reorder the saved order, not the displayed one, so empty groups keep their place.
+      const namedIds = [...groups]
+        .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || (a.id ?? 0) - (b.id ?? 0))
+        .flatMap((g) => (typeof g.id === "number" ? [g.id] : []));
       const oldIndex = namedIds.indexOf(activeGroup);
       const newIndex = namedIds.indexOf(overGroup);
       if (oldIndex < 0 || newIndex < 0 || oldIndex === newIndex) return;

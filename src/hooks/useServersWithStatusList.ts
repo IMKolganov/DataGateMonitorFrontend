@@ -6,6 +6,7 @@ import useSignalRService from "./useSignalRService";
 import { getCurrentUser, isAdmin } from "../utils/auth/authSelectors";
 import {
   buildServerGroupSections,
+  emptySectionsLast,
   loadShowDeletedServers,
   saveShowDeletedServers,
   readGroupsPayload,
@@ -285,8 +286,8 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
     if (searching) {
       base = base.filter((s) => s.servers.length > 0);
     }
-    if (deleted.length === 0) return base;
-    return [
+    if (deleted.length === 0) return emptySectionsLast(base);
+    return emptySectionsLast([
       ...base,
       {
         key: DELETED_GROUP_ID,
@@ -294,7 +295,7 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
         sortOrder: Number.MAX_SAFE_INTEGER,
         servers: deleted.sort((a, b) => a.id - b.id),
       },
-    ];
+    ]);
   }, [matchedServers, groups, searching, fetchIncludeDeleted, showDeleted]);
 
   const visibleServerCount = useMemo(
