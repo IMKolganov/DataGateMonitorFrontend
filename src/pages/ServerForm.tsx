@@ -120,6 +120,8 @@ function unwrapServerDto(raw: GetByIdResult | undefined): VpnServerDto | null {
     isOnline: Boolean(o["isOnline"] ?? false),
     isDisabled: Boolean(o["isDisabled"] ?? false),
     isDefault: Boolean(o["isDefault"] ?? false),
+    isAdminOnly: Boolean(o["isAdminOnly"] ?? false),
+    isExcludedFromStatistics: Boolean(o["isExcludedFromStatistics"] ?? false),
     apiUrl: (o["apiUrl"] as string | null | undefined) ?? null,
     latitude: (o["latitude"] as number | null | undefined) ?? null,
     longitude: (o["longitude"] as number | null | undefined) ?? null,
@@ -493,6 +495,8 @@ const ServerForm: React.FC = () => {
     isOnline: false,
     isDisabled: false,
     isDefault: false,
+    isAdminOnly: false,
+    isExcludedFromStatistics: false,
     apiUrl: null,
     latitude: null,
     longitude: null,
@@ -654,6 +658,8 @@ const ServerForm: React.FC = () => {
         isOnline: isDuplicate ? false : (dto.isOnline ?? false),
         isDisabled: dto.isDisabled ?? false,
         isDefault: isDuplicate ? false : (dto.isDefault ?? false),
+        isAdminOnly: dto.isAdminOnly ?? false,
+        isExcludedFromStatistics: dto.isExcludedFromStatistics ?? false,
         isEnableWss: dto.isEnableWss ?? false,
         isPiHoleEnabled: dto.isPiHoleEnabled ?? false,
         isDeleted: isDuplicate ? false : (dto.isDeleted ?? false),
@@ -841,6 +847,11 @@ const ServerForm: React.FC = () => {
       return;
     }
 
+    if (name === "isAdminOnly" || name === "isExcludedFromStatistics") {
+      setServerData((p) => ({ ...p, [name]: checked }));
+      return;
+    }
+
     if (name === "isEnableWss") {
       setServerData((p) => ({ ...p, isEnableWss: checked }));
       return;
@@ -900,6 +911,8 @@ const ServerForm: React.FC = () => {
           isDefault: serverData.isDefault ?? false,
           // Do not send composed isOnline — backend owns manager IsOnline; probe owns IsAvailableByExternalProbe.
           isDisabled: serverData.isDisabled ?? false,
+          isAdminOnly: serverData.isAdminOnly ?? false,
+          isExcludedFromStatistics: serverData.isExcludedFromStatistics ?? false,
           latitude: serverData.latitude ?? null,
           longitude: serverData.longitude ?? null,
           isEnableWss: serverData.isEnableWss ?? false,
@@ -941,6 +954,8 @@ const ServerForm: React.FC = () => {
           isDefault: serverData.isDefault ?? false,
           isOnline: serverData.isOnline ?? false,
           isDisabled: serverData.isDisabled ?? false,
+          isAdminOnly: serverData.isAdminOnly ?? false,
+          isExcludedFromStatistics: serverData.isExcludedFromStatistics ?? false,
           latitude: serverData.latitude ?? null,
           longitude: serverData.longitude ?? null,
           isEnableWss: serverData.isEnableWss ?? false,
@@ -1180,6 +1195,42 @@ const ServerForm: React.FC = () => {
                 <div className="checkbox-content">
                   <span className="checkbox-title">Online</span>
                   <span className="checkbox-description">Show this server as online.</span>
+                </div>
+              </label>
+            </div>
+
+            <div className="form-group checkbox-container">
+              <label className="checkbox-label">
+                <input
+                    type="checkbox"
+                    name="isAdminOnly"
+                    checked={Boolean(serverData.isAdminOnly)}
+                    onChange={handleCheckboxChange}
+                    disabled={isFetching}
+                />
+                <div className="checkbox-content">
+                  <span className="checkbox-title">Visible to admins only</span>
+                  <span className="checkbox-description">
+                    Other users do not see this server and cannot get profiles for it.
+                  </span>
+                </div>
+              </label>
+            </div>
+
+            <div className="form-group checkbox-container">
+              <label className="checkbox-label">
+                <input
+                    type="checkbox"
+                    name="isExcludedFromStatistics"
+                    checked={Boolean(serverData.isExcludedFromStatistics)}
+                    onChange={handleCheckboxChange}
+                    disabled={isFetching}
+                />
+                <div className="checkbox-content">
+                  <span className="checkbox-title">Service server (exclude from statistics)</span>
+                  <span className="checkbox-description">
+                    Not counted in all-server statistics. Data about its clients is shown to admins only.
+                  </span>
                 </div>
               </label>
             </div>

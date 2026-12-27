@@ -44,6 +44,8 @@ export interface VpnServersDtoVpnServerV2Dto {
   /** @nullable */
   xrayClientsPollError?: string | null;
   isDisabled?: boolean;
+  isAdminOnly?: boolean;
+  isExcludedFromStatistics?: boolean;
   xrayNode?: DataGateXRayManagerInfoXrayNodeConfigResponse;
   /** @nullable */
   xrayNodeConfigUpdatedAt?: string | null;

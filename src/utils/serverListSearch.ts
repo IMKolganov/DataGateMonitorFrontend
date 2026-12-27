@@ -41,3 +41,8 @@ export function isVpnServerDeleted(raw: VpnServerWithStatusV2Dto): boolean {
   const vpn = raw.vpnServerResponses?.vpnServer ?? raw.openVpnServerResponses?.vpnServer;
   return Boolean(vpn?.isDeleted);
 }
+
+export function isVpnServerExcludedFromStatistics(raw: VpnServerWithStatusV2Dto): boolean {
+  const vpn = raw.vpnServerResponses?.vpnServer ?? raw.openVpnServerResponses?.vpnServer;
+  return Boolean(vpn?.isExcludedFromStatistics);
+}

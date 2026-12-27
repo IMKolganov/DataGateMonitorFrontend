@@ -12,7 +12,7 @@ import {
   type ServerGroupSection,
 } from "../utils/serverGroups";
 import {
-  isVpnServerDeleted,
+  isVpnServerDeleted, isVpnServerExcludedFromStatistics,
   serverMatchesSearchQuery,
 } from "../utils/serverListSearch";
 import { deleteApiOpenVpnServersDeleteVpnServerId } from "../api/orval/vpn-servers/vpn-servers";
@@ -387,6 +387,11 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
         };
       } else {
         acc[id] = base;
+      }
+
+      // Service servers keep their poll status here but add nothing to the header totals.
+      if (s.raw && isVpnServerExcludedFromStatistics(s.raw)) {
+        acc[id] = { ...acc[id], countConnectedClients: 0, countSessions: 0, countDevices: 0 } as ServiceStatusDto;
       }
     }
 
