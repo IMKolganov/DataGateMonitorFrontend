@@ -126,6 +126,7 @@ const ServerItem: React.FC<Props> = ({
     const isAdminOnly = Boolean(vpnServer?.isAdminOnly);
     const isServiceServer = Boolean(vpnServer?.isExcludedFromStatistics);
     const isDeleted = Boolean(vpnServer?.isDeleted);
+    const pollingStatus = isDeleted || isDisabled ? null : serviceStatus;
     const isOnlineFromApi = !!vpnServer?.isOnline;
     // Soft-deleted rows are not polled; never show Online even if DB still has a stale flag.
     // Backend composes Online = IsOnline && !IsDeleted && IsAvailableByExternalProbe;
@@ -141,6 +142,7 @@ const ServerItem: React.FC<Props> = ({
         wsCountConnectedClients ?? server.countConnectedClients ?? 0;
 
     const apiUrl = vpnServer?.apiUrl ?? null;
+    const apiParts = apiUrl?.match(/^(https?:\/\/[^./]+\.)?(.+?)(:\d+\/?)?$/i);
     const statusLog = server.vpnServerStatusLogResponse;
     const serverIp = statusLog?.serverRemoteIp ?? statusLog?.serverLocalIp ?? null;
 
@@ -151,94 +153,81 @@ const ServerItem: React.FC<Props> = ({
     return (
         <div className="server-item-content">
             <div className="server-header">
-                <div className="server-info">
-                    <strong className="server-name">
-                        ({vpnServerId !== 0 ? vpnServerId : resolvedId}) <FlagText text={name} />
-                        <span className="server-connected-count" title="Connected clients">
-                            ({connectedClients})
-                        </span>
+                <strong className="server-name">
+                    ({vpnServerId !== 0 ? vpnServerId : resolvedId}) <FlagText text={name} />
+                    <span className="server-connected-count" title="Connected clients">
+                        ({connectedClients})
+                    </span>
+                </strong>
+                <div className="server-badges">
+                    <div className={`server-status ${isOnline ? "status-online" : "status-offline"}`}>
+                        <VpnStackLogo serverType={vpnServer?.serverType as number | undefined} size={18} />
+                        {stackLabel} · {isOnline ? "Online" : "Offline"}
+                    </div>
+                    {isDeleted && (
                         <span
-                            style={{
-                                marginLeft: 8,
-                                fontSize: 11,
-                                fontWeight: 600,
-                                color: "var(--text-secondary)",
-                            }}
+                            className="server-deleted-pill"
+                            title="Server is soft-deleted and hidden from the default list."
                         >
-                            {stackLabel}
+                            Deleted
                         </span>
-                        {isDeleted && (
-                            <span
-                                className="server-deleted-pill"
-                                title="Server is soft-deleted and hidden from the default list."
-                            >
-                                Deleted
-                            </span>
-                        )}
-                        {isAdminOnly && (
-                            <span className="server-disabled-pill" title="Only admins see this server.">
-                                Admins only
-                            </span>
-                        )}
-                        {isServiceServer && (
-                            <span
-                                className="server-disabled-pill"
-                                title="Service server: not counted in all-server statistics."
-                            >
-                                Service
-                            </span>
-                        )}
-                        {isDisabled && (
-                            <span
-                                className="server-disabled-pill"
-                                title="Background polling is off for this server; card stays clickable."
-                            >
-                                Polling off
-                            </span>
-                        )}
-                        {!isDeleted && !isAvailableByExternalProbe && (
-                            <span
-                                className="server-disabled-pill"
-                                title="External availability probe reported this ApiUrl unreachable (e.g. status.rackot.ru)."
-                            >
-                                Externally blocked
-                            </span>
-                        )}
-                        {server.isManagerUpdateAvailable && (
-                            <span
-                                className="server-update-pill"
-                                title={
-                                    `Manager update available: ${
-                                        server.installedManagerVersion ?? "?"
-                                    } → ${server.latestManagerVersion ?? "?"}`
-                                }
-                            >
-                                Update
-                            </span>
-                        )}
-                    </strong>
-                    {quotaPlanGroups.length > 0 && (
-                        <div
-                            className="server-quota-plans"
-                            style={{ marginTop: 4, fontSize: 11, color: "var(--text-secondary)" }}
+                    )}
+                    {isAdminOnly && (
+                        <span className="server-disabled-pill" title="Only admins see this server.">
+                            Admins only
+                        </span>
+                    )}
+                    {isServiceServer && (
+                        <span
+                            className="server-disabled-pill"
+                            title="Service server: not counted in all-server statistics."
                         >
-                            Quota plans:{" "}
-                            {quotaPlanGroups.map((g) => g?.name).filter(Boolean).join(", ")}
-                        </div>
+                            Service
+                        </span>
                     )}
-                    {accessibleByQuotaPlan === false && !canManage && (
-                        <div className="server-quota-restricted">
-                            Not included in your quota plan (view only).
-                        </div>
+                    {isDisabled && (
+                        <span
+                            className="server-disabled-pill"
+                            title="Background polling is off for this server; card stays clickable."
+                        >
+                            Polling off
+                        </span>
+                    )}
+                    {!isDeleted && !isAvailableByExternalProbe && (
+                        <span
+                            className="server-disabled-pill"
+                            title="External availability probe reported this ApiUrl unreachable (e.g. status.rackot.ru)."
+                        >
+                            Externally blocked
+                        </span>
+                    )}
+                    {server.isManagerUpdateAvailable && (
+                        <span
+                            className="server-update-pill"
+                            title={
+                                `Manager update available: ${
+                                    server.installedManagerVersion ?? "?"
+                                } → ${server.latestManagerVersion ?? "?"}`
+                            }
+                        >
+                            Update
+                        </span>
                     )}
                 </div>
-                <div className={`server-status ${isOnline ? "status-online" : "status-offline"}`}>
-                    <VpnStackLogo
-                        serverType={vpnServer?.serverType as number | undefined}
-                        size={18}
-                    />
-                    {isOnline ? "✅ Online" : "❌ Offline"}
-                </div>
+                {quotaPlanGroups.length > 0 && (
+                    <div
+                        className="server-quota-plans"
+                        style={{ marginTop: 4, fontSize: 11, color: "var(--text-secondary)" }}
+                    >
+                        Quota plans:{" "}
+                        {quotaPlanGroups.map((g) => g?.name).filter(Boolean).join(", ")}
+                    </div>
+                )}
+                {accessibleByQuotaPlan === false && !canManage && (
+                    <div className="server-quota-restricted">
+                        Not included in your quota plan (view only).
+                    </div>
+                )}
             </div>
             {canManage && onAssignGroup && (
                 <label className="server-group-assign" onClick={(e) => e.stopPropagation()}>
@@ -280,8 +269,10 @@ const ServerItem: React.FC<Props> = ({
                     <div className="detail-row">
                         <FaLink className="detail-icon" aria-hidden />
                         <span className="detail-label">API</span>
-                        <span className="detail-value" title={apiUrl}>
-                            {apiUrl}
+                        <span className="detail-value server-api-url" title={apiUrl}>
+                            {apiParts?.[1] && <>{apiParts[1]}<wbr /></>}
+                            {apiParts?.[2] ?? apiUrl}
+                            {apiParts?.[3] && <span className="server-api-port">{apiParts[3]}</span>}
                         </span>
                     </div>
                 )}
@@ -302,23 +293,23 @@ const ServerItem: React.FC<Props> = ({
                 )}
 
                 <div className="detail-row">
-                    {statusIcon(serviceStatus)}
-                    <span className="detail-label">Status</span>
+                    {statusIcon(pollingStatus)}
+                    <span className="detail-label">Polling</span>
                     <span
-                        className={`detail-value status-indicator ${statusTone(serviceStatus)}`}
+                        className={`detail-value status-indicator ${statusTone(pollingStatus)}`}
                         title={
-                            serviceStatus === null
+                            isDisabled || isDeleted ? "Background polling is off" : serviceStatus === null
                                 ? "Waiting for live status from the background service"
                                 : undefined
                         }
                     >
-                        {statusValue(serviceStatus)}
+                        {isDeleted || isDisabled ? "Off" : statusValue(serviceStatus)}
                     </span>
                 </div>
                 <div className="detail-row">
                     <FaClock className="detail-icon" aria-hidden />
                     <span className="detail-label">Next run</span>
-                    <span className="detail-value">{formatUtcDate(nextRunTime)}</span>
+                    <span className="detail-value">{isDeleted || isDisabled ? "—" : formatUtcDate(nextRunTime)}</span>
                 </div>
                 {errorMessage && (
                     <div className="error-message">

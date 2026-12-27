@@ -40,6 +40,26 @@
   min-width: min(100%, 260px);
 }
 
+.servers-grid > .server-item > .server-item-content {
+  align-self: stretch;
+}
+
+.servers-grid .server-actions {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.servers-grid .server-actions-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.servers-grid .server-actions-buttons .btn {
+  min-width: 0;
+  justify-content: center;
+  white-space: normal;
+}
+
 .servers-grid-empty {
   margin: 12px 0;
   color: var(--text-muted);

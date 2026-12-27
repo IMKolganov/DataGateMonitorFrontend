@@ -11,6 +11,7 @@ vi.mock("../ui/ThemeProvider.tsx", () => ({
 vi.mock("react-toastify", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
 vi.mock("../../api/orval/open-vpn-files/open-vpn-files.ts", () => ({
+  usePostApiOpenVpnFilesRevokeFileForce: () => ({ mutateAsync: vi.fn(), isPending: false }),
   usePostApiOpenVpnFilesRevokeFile: () => ({ mutateAsync: vi.fn(), isPending: false }),
   usePostApiOpenVpnFilesDownloadFile: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));

@@ -1,3 +1,4 @@
+import { useServerGroupCollapse } from "../../hooks/useServerGroupCollapse";
 // src/components/ServerList.tsx
 import React, { useMemo, useState } from "react";
 import {
@@ -56,8 +57,6 @@ import { buildServerSwitchPath } from "../../utils/buildServerSwitchPath";
 import { isVpnServerDeleted } from "../../utils/serverListSearch";
 import { duplicateServerPath } from "../../utils/servers/duplicateServer";
 import {
-  loadCollapsedGroups,
-  saveCollapsedGroups,
   loadServerDetailsHidden,
   saveServerDetailsHidden,
   loadGroupAssignVisible,
@@ -66,7 +65,6 @@ import {
   sumConnectedClients,
   DELETED_GROUP_ID,
   UNGROUPED_GROUP_ID,
-  type CollapsedGroupsMap,
   type GroupAssignTarget,
 } from "../../utils/serverGroups";
 import { assignServersToGroup } from "../../utils/assignServerGroup";
@@ -105,6 +103,7 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
     visibleServerCount,
     groups,
     loading,
+    loadFailed,
     refreshing,
     searchQuery,
     setSearchQuery,
@@ -130,7 +129,8 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
   const match = location.pathname.match(/\/servers\/(\d+)/);
   const selectedServerId = match ? Number.parseInt(match[1], 10) : null;
 
-  const [collapsedMap, setCollapsedMap] = useState<CollapsedGroupsMap>(() => loadCollapsedGroups());
+  const { collapsedMap, toggleCollapse, expandAllGroups, collapseAllGroups, expandGroup } =
+    useServerGroupCollapse(searchQuery, sections);
   const [detailsHidden, setDetailsHidden] = useState(() => loadServerDetailsHidden());
   const [groupAssignVisible, setGroupAssignVisible] = useState(() => loadGroupAssignVisible());
   const [creatingGroup, setCreatingGroup] = useState(false);
@@ -157,7 +157,7 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
     if (addServersGroupId == null) return [];
     const memberIds = new Set(addServersGroup?.serverIds ?? []);
     return servers
-      .filter((s) => !memberIds.has(s.id))
+      .filter((s) => !memberIds.has(s.id) && !isVpnServerDeleted(s.raw))
       .map((s) => {
         const current = findGroupForServer(groups, s.id);
         return {
@@ -167,36 +167,6 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
         };
       });
   }, [addServersGroupId, addServersGroup?.serverIds, servers, groups]);
-
-  const toggleCollapse = (key: string) => {
-    setCollapsedMap((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      saveCollapsedGroups(next);
-      return next;
-    });
-  };
-
-  const expandAllGroups = () => {
-    setCollapsedMap(() => {
-      const next: CollapsedGroupsMap = {};
-      for (const section of sections) {
-        next[String(section.key)] = false;
-      }
-      saveCollapsedGroups(next);
-      return next;
-    });
-  };
-
-  const collapseAllGroups = () => {
-    setCollapsedMap(() => {
-      const next: CollapsedGroupsMap = {};
-      for (const section of sections) {
-        next[String(section.key)] = true;
-      }
-      saveCollapsedGroups(next);
-      return next;
-    });
-  };
 
   const toggleDetailsHidden = () => {
     setDetailsHidden((prev) => {
@@ -243,11 +213,7 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
       setCreatingGroup(false);
       setNewGroupName("");
       if (typeof id === "number") {
-        setCollapsedMap((prev) => {
-          const next = { ...prev, [String(id)]: false };
-          saveCollapsedGroups(next);
-          return next;
-        });
+        expandGroup(String(id));
       }
     } catch {
       toast.error("Failed to create group");
@@ -514,11 +480,12 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
                 type="button"
                 className={`btn secondary${showDeleted ? " is-active" : ""}`}
                 onClick={toggleShowDeleted}
+                disabled={Boolean(searchQuery.trim())}
                 aria-pressed={showDeleted}
-                title={showDeleted ? "Hide deleted servers" : "Show deleted servers"}
+                title={searchQuery.trim() ? "Clear search to change visibility" : showDeleted ? "Hide deleted servers" : "Show deleted servers"}
               >
                 <span className="icon">{FaTrash({ className: "icon" })}</span>
-                {showDeleted ? "Hide deleted" : "Show deleted"}
+                {searchQuery.trim() ? "Search includes deleted" : showDeleted ? "Hide deleted" : "Show deleted"}
               </button>
             )}
           </div>
@@ -605,7 +572,15 @@ const ServerList: React.FC<ServerListProps> = ({ onHideList, hideServiceControls
         </div>
       </div>
 
-      {loading ? (
+      {loadFailed && (
+        <div role="alert" className="error-message">
+          {servers.length ? "Could not refresh servers. Showing previous data." : "Could not load servers."}{" "}
+          <button type="button" className="btn secondary" disabled={refreshing} onClick={handleRefresh}>
+            Retry
+          </button>
+        </div>
+      )}
+      {loadFailed && !servers.length ? null : loading ? (
         <ul className="list">
           {[1, 2, 3, 4].map((i) => (
             <li key={i} className="server-item server-item-skeleton">

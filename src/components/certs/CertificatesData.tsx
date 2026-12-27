@@ -1,6 +1,6 @@
 // src/components/certs/CertificatesData.tsx
-import React, { useEffect, useMemo, useState } from "react";
-import { FaCertificate, FaFilter, FaPlus } from "react-icons/fa";
+import React, { useEffect, useMemo } from "react";
+import { FaCertificate, FaPlus } from "react-icons/fa";
 import CertificatesTable from "./CertificatesTable.tsx";
 import AddCertificate from "./AddCertificate.tsx";
 import OpenVpnIssuedFilesSection from "./OpenVpnIssuedFilesSection.tsx";
@@ -29,23 +29,6 @@ interface Props {
   stack?: "openvpn" | "xray";
 }
 
-/** Const object (not `enum`) — erasableSyntaxOnly forbids TypeScript enums. */
-const CertificateStatus = {
-  Active: 0,
-  Revoked: 1,
-  Expired: 2,
-  Unknown: 3,
-} as const;
-
-type CertificateStatus = (typeof CertificateStatus)[keyof typeof CertificateStatus];
-
-const statusLabels: Record<CertificateStatus, string> = {
-  [CertificateStatus.Active]: "Active",
-  [CertificateStatus.Revoked]: "Revoked",
-  [CertificateStatus.Expired]: "Expired",
-  [CertificateStatus.Unknown]: "Unknown",
-};
-
 function getErrorMessage(err: unknown): string {
   if (axios.isAxiosError(err) && err.response?.data !== undefined) {
     const data = err.response.data;
@@ -66,8 +49,6 @@ const CertificatesData: React.FC<Props> = ({ vpnServerId, stack = "openvpn" }) =
   const isValidId = Number.isFinite(numericId) && numericId > 0;
   const isXrayStack = stack === "xray";
 
-  const [selectedStatus, setSelectedStatus] = useState<CertificateStatus | null>(null);
-
   const certsQuery = useGetApiOpenVpnCertsVpnServerIdGetAll(
     isValidId ? numericId : (undefined as unknown as number),
     {
@@ -75,11 +56,7 @@ const CertificatesData: React.FC<Props> = ({ vpnServerId, stack = "openvpn" }) =
     },
   );
 
-  const allCertificates = pickArray(certsQuery.data as GetAllCertificatesResponse) as MonitorServerCertificate[];
-  const certificates: MonitorServerCertificate[] =
-    selectedStatus === null
-      ? allCertificates
-      : allCertificates.filter((c) => c?.status === selectedStatus);
+  const certificates = pickArray(certsQuery.data as GetAllCertificatesResponse) as MonitorServerCertificate[];
 
   useEffect(() => {
     if (!isValidId) {
@@ -101,28 +78,11 @@ const CertificatesData: React.FC<Props> = ({ vpnServerId, stack = "openvpn" }) =
     return <ServerAccessDenied />;
   }
 
-  const refetchCerts = async () =>
-    toast.promise(certsQuery.refetch(), {
-      pending: "Refreshing certificates…",
-      success: "Certificates are up to date",
-      error: {
-        render({ data }: { data?: unknown }) {
-          const err =
-            data && typeof data === "object" && data !== null && "error" in data
-              ? (data as { error: unknown }).error
-              : data;
-          return `Failed to refresh certificates: ${getErrorMessage(err)}`;
-        },
-      },
-    });
-
-  const silentRefetchCerts = async () => {
+  const refetchCerts = async () => {
     try {
-      await certsQuery.refetch();
+      await certsQuery.refetch({ throwOnError: true });
     } catch (e) {
-      toast.error(`Failed to refresh certificates: ${getErrorMessage(e)}`, {
-        toastId: "certs-refetch-error",
-      });
+      toast.error(`Failed to refresh certificates: ${getErrorMessage(e)}`, { toastId: "certs-load-error" });
     }
   };
 
@@ -177,30 +137,13 @@ const CertificatesData: React.FC<Props> = ({ vpnServerId, stack = "openvpn" }) =
           />
         </div>
 
-        <div className="certificates-page__list-toolbar" aria-label="Certificate list filters">
-          <h4 className="certificates-page__subtitle">
-            <FaFilter className="icon" aria-hidden />
-            Filter by Certificate Status
-          </h4>
-          <div className="settings-item">
-            <select
-              id="certificates-status-filter"
-              name="certificateStatusFilter"
-              className="input"
-              value={selectedStatus ?? ""}
-              onChange={(e) =>
-                setSelectedStatus(e.target.value === "" ? null : (Number(e.target.value) as CertificateStatus))
-              }
-            >
-              <option value="">All</option>
-              {Object.entries(statusLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
+        {certsQuery.isError && (
+          <div role="alert">
+            Could not load certificates. The list may be out of date.{" "}
+            <button type="button" className="btn secondary" disabled={certsQuery.isFetching}
+              onClick={() => void refetchCerts()}>Retry</button>
           </div>
-        </div>
+        )}
 
         <CertificatesTable
           certificates={certificates}
@@ -211,7 +154,7 @@ const CertificatesData: React.FC<Props> = ({ vpnServerId, stack = "openvpn" }) =
               count === 1 ? "Certificate revoked" : `${count} certificates revoked`,
               { toastId: "cert-revoked" },
             );
-            await silentRefetchCerts();
+            await refetchCerts();
           }}
         />
       </section>

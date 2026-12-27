@@ -73,12 +73,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           onClose={() => settle(false)}
           footer={
             <>
-              <button type="button" className="btn secondary" onClick={() => settle(false)}>
+              <button type="button" data-autofocus className="btn secondary" onClick={() => settle(false)}>
                 {options.cancelLabel ?? "Cancel"}
               </button>
               <button
                 type="button"
-                data-autofocus
                 className={`btn ${tone === "danger" ? "danger" : tone === "warning" ? "warning" : "primary"}`}
                 onClick={() => settle(true)}
               >
