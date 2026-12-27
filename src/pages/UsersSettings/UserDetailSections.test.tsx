@@ -90,6 +90,6 @@ describe("UserQuotaPlanAssignmentModal", () => {
       />,
     );
     expect(screen.getByText("Assign quota plan")).toBeInTheDocument();
-    expect(screen.getByLabelText(/Quota plan/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("Quota plan")).toBeInTheDocument();
   });
 });

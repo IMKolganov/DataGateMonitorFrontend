@@ -56,7 +56,7 @@ describe("ServerItem", () => {
 
     expect(screen.getByText(/\(12\) Edge-12/)).toBeInTheDocument();
     expect(screen.getByText(/Online/i)).toBeInTheDocument();
-    expect(screen.getByText("Status")).toBeInTheDocument();
+    expect(screen.getByText("Polling")).toBeInTheDocument();
     expect(screen.getByText("Running")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /View/i }));
@@ -65,6 +65,25 @@ describe("ServerItem", () => {
     expect(onView).toHaveBeenCalledWith(12);
     expect(onEdit).toHaveBeenCalledWith(12);
     expect(onDelete).toHaveBeenCalledWith(12);
+  });
+
+  it("keeps update information out of the name and the API port together", () => {
+    const apiUrl = "https://xs1-hel18.datagateapp.com:9443/";
+    const server = {
+      ...baseServer({ serverName: "Cyprus Tang Gate Hub (service)", apiUrl }),
+      isManagerUpdateAvailable: true,
+      installedManagerVersion: "1.0",
+      latestManagerVersion: "1.1",
+    };
+    render(
+      <ServerItem server={server} vpnServerId={12} serviceStatus={0} errorMessage={null}
+        nextRunTime="N/A" wsOnline={null} onView={vi.fn()} onEdit={vi.fn()} onDelete={vi.fn()} />,
+    );
+    const update = screen.getByText("Update");
+    expect(update.closest(".server-name")).toBeNull();
+    expect(update).toHaveAttribute("title", "Manager update available: 1.0 → 1.1");
+    expect(screen.getByTitle(apiUrl).textContent).toBe(apiUrl);
+    expect(screen.getByText(":9443/")).toHaveClass("server-api-port");
   });
 
   it("disables edit/delete for non-admins", () => {

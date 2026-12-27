@@ -85,6 +85,7 @@ import { UserAvatar } from "../../components/ui/UserAvatar.tsx";
 import { readOptionalAvatarUrl } from "../../utils/readOptionalAvatarUrl.ts";
 import { telegramPhotoIdForProvider } from "../../utils/telegramNumericId.ts";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 function formatBytes(n: number | null | undefined): string {
   if (n == null || !Number.isFinite(n)) return "—";
   if (n >= 1e9) return `${(n / 1e9).toFixed(1)} GB`;
@@ -112,6 +113,7 @@ function parseUserDetailTab(raw: string | null): UserDetailTabId {
 }
 
 export function UserDetailPage() {
+  const confirm = useConfirm();
   const { userId } = useParams<{ userId: string }>();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -356,8 +358,8 @@ export function UserDetailPage() {
     }
   };
 
-  const handleDeleteAssignment = (assignmentId: number) => {
-    if (!window.confirm("Remove this quota plan assignment?")) return;
+  const handleDeleteAssignment = async (assignmentId: number) => {
+    if (!(await confirm({ message: "Remove this quota plan assignment?", tone: "danger", title: "Remove", confirmLabel: "Remove" }))) return;
     deleteAssignmentMutation.mutate(
       { id: assignmentId },
       {

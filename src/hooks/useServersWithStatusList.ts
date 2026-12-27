@@ -1,3 +1,5 @@
+import { useConfirm } from "../components/ui/ConfirmDialog";
+import { toast } from "react-toastify";
 import React, { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -130,6 +132,7 @@ export type UseServersWithStatusListResult = {
   groups: VpnServerGroupsDtoVpnServerGroupDto[];
   groupsQuery: ReturnType<typeof useGetApiVpnServerGroupsGetAll>;
   loading: boolean;
+  loadFailed: boolean;
   refreshing: boolean;
   loadServers: () => Promise<unknown>;
   searchQuery: string;
@@ -149,6 +152,7 @@ export type UseServersWithStatusListResult = {
 };
 
 export function useServersWithStatusList(): UseServersWithStatusListResult {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const canManage = isAdmin(getCurrentUser());
   const fetchIncludeDeleted = canManage;
@@ -168,6 +172,7 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
   const {
     data: baseServers = [],
     isLoading: loading,
+    isError: loadFailed,
     isFetching: refreshing,
     refetch: loadServers,
   } = useQuery({
@@ -312,7 +317,18 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Are you sure you want to delete this server?")) return;
+    const raw = servers.find((server) => server.id === id)?.raw;
+    const name = raw?.vpnServerResponses?.vpnServer?.serverName || "Server";
+    const log = raw?.vpnServerStatusLogResponse;
+    const ip = log?.serverRemoteIp || log?.serverLocalIp;
+    const label = `${name} (#${id})${ip ? " · " + ip : ""}`;
+    const approved = await confirm({
+      title: "Delete server",
+      tone: "danger",
+      confirmLabel: "Delete server",
+      message: `${name} (#${id})${ip ? "\nIP: " + ip : ""}\n\nThis hides the server from the default list. To restore it, choose Show deleted → Edit and clear Deleted.`,
+    });
+    if (!approved) return;
 
     try {
       await deleteApiOpenVpnServersDeleteVpnServerId(id);
@@ -336,8 +352,10 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
         });
       });
     } catch {
-      // ignore
+      toast.error(`Failed to delete ${label}. Refresh the list and try again.`);
+      return;
     }
+    toast.success(`${label} deleted.`);
   };
 
   const handleRefresh = () => {
@@ -402,6 +420,7 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
     groups,
     groupsQuery,
     loading,
+    loadFailed,
     refreshing,
     loadServers,
     searchQuery,

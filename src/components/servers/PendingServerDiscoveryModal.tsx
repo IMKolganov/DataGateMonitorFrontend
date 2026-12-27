@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { FaServer } from "react-icons/fa";
+import { Modal } from "../ui/Modal";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { getCurrentUser, isAdmin } from "../../utils/auth/authSelectors";
@@ -26,7 +28,6 @@ import {
   OPEN_PENDING_SERVER_DISCOVERY_EVENT,
   type OpenPendingServerDiscoveryDetail,
 } from "./pendingServerDiscoveryEvents";
-import { useLockMainScroll } from "../../hooks/useLockMainScroll";
 import "../../css/Settings.css";
 
 const POLL_MS = 30_000;
@@ -171,17 +172,35 @@ export function PendingServerDiscoveryModal() {
   };
 
   const visible = Boolean(admin && current && !snoozed && !onPendingInbox);
-  useLockMainScroll(visible);
 
   if (!visible || !current) return null;
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pending-discovery-title">
-      <div className="modal-content" style={{ maxWidth: 480 }}>
-        <div className="modal-header">
-          <h3 id="pending-discovery-title">New VPN server detected</h3>
-        </div>
-        <div className="modal-body" style={{ padding: "16px 20px" }}>
+    <Modal
+      title="New VPN server detected"
+      icon={<FaServer />}
+      tone="info"
+      width={480}
+      onClose={handleLater}
+      footer={
+        <>
+          <button type="button" className="btn secondary" disabled={busy} onClick={handleLater}>
+              Later
+            </button>
+            {discoveries.length > 1 ? (
+              <button type="button" className="btn secondary" disabled={busy} onClick={handleOpenAll}>
+                Open all ({discoveries.length})
+              </button>
+            ) : null}
+            <button type="button" className="btn secondary" disabled={busy} onClick={handleReview}>
+              Review…
+            </button>
+            <button type="button" className="btn primary" disabled={busy} onClick={() => void handleAdd()}>
+              Add
+            </button>
+        </>
+      }
+    >
           <p className="settings-item-description" style={{ marginBottom: 14 }}>
             A new server was detected. Do you want to add it to the list?
           </p>
@@ -215,34 +234,6 @@ export function PendingServerDiscoveryModal() {
               full queue.
             </p>
           ) : null}
-        </div>
-        <div
-          className="modal-footer"
-          style={{
-            display: "flex",
-            gap: 8,
-            justifyContent: "flex-end",
-            flexWrap: "wrap",
-            padding: "12px 20px 16px",
-            borderTop: "1px solid var(--border-color)",
-          }}
-        >
-          <button type="button" className="btn secondary" disabled={busy} onClick={handleLater}>
-            Later
-          </button>
-          {discoveries.length > 1 ? (
-            <button type="button" className="btn secondary" disabled={busy} onClick={handleOpenAll}>
-              Open all ({discoveries.length})
-            </button>
-          ) : null}
-          <button type="button" className="btn secondary" disabled={busy} onClick={handleReview}>
-            Review…
-          </button>
-          <button type="button" className="btn primary" disabled={busy} onClick={() => void handleAdd()}>
-            Add
-          </button>
-        </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

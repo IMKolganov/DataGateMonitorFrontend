@@ -1,10 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { toast } from "react-toastify";
+import { fireEvent, screen } from "@testing-library/react";
 import { renderWithProviders } from "../../test/renderWithProviders";
 
 vi.mock("react-toastify", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock("./CertificatesTable.tsx", () => ({ default: () => <div data-testid="certs-table" /> }));
-vi.mock("./AddCertificate.tsx", () => ({ default: () => null }));
+const refetch = vi.hoisted(() => vi.fn());
+vi.mock("./AddCertificate.tsx", () => ({
+  default: ({ onSuccess }: { onSuccess: () => Promise<void> }) => <button onClick={onSuccess}>Add</button>,
+}));
 vi.mock("./OpenVpnIssuedFilesSection.tsx", () => ({
   default: () => <div data-testid="ovpn-files" />,
 }));
@@ -23,7 +27,7 @@ vi.mock("../../api/orval/vpn-server-certs/vpn-server-certs.ts", () => ({
     isFetching: false,
     isError: false,
     error: null,
-    refetch: vi.fn(),
+    refetch,
   }),
 }));
 
@@ -35,6 +39,17 @@ describe("CertificatesData", () => {
     expect(screen.getByText("Certificates")).toBeInTheDocument();
     expect(screen.getByTestId("certs-table")).toBeInTheDocument();
     expect(screen.getByTestId("ovpn-files")).toBeInTheDocument();
+  });
+
+  it("reports failed refresh separately from successful creation", async () => {
+    refetch.mockRejectedValueOnce(new Error("offline"));
+    renderWithProviders(<CertificatesData vpnServerId="8" />);
+    fireEvent.click(screen.getByText("Add"));
+    await vi.waitFor(() => expect(toast.error).toHaveBeenCalledWith(
+      expect.stringContaining("Failed to refresh certificates"), expect.anything(),
+    ));
+    expect(refetch).toHaveBeenCalledWith({ throwOnError: true });
+    expect(toast.success).toHaveBeenCalledExactlyOnceWith("Certificate added");
   });
 
   it("renders Xray client links chrome", () => {
