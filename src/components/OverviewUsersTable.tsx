@@ -29,6 +29,8 @@ import { getCurrentUser, isAdmin } from "../utils/auth/authSelectors.ts";
 import { unwrapMaybeApiResponse } from "../pages/TelegramBotSettings/unwrapApiResponse";
 import type { ApiEnvelope } from "../pages/TelegramBotSettings/unwrapApiResponse";
 
+import { clientAppColumns, clientAppRowFields } from "./openvpn/clientAppColumns.tsx";
+
 import type {
   GetAllUsersResponse,
   OverviewUserDto,
@@ -205,6 +207,7 @@ export const OverviewUsersTable: React.FC<OverviewUsersTableProps> = ({
         trafficTotal: formatBytes(u.trafficTotalBytes),
         firstSeen,
         lastSeen,
+        ...clientAppRowFields(u),
       };
     });
   }, [items, avatarByExternalId, currentUserDisplayName, normalizedCurrentUserExternalId, telegramPhotoIndex]);
@@ -260,6 +263,7 @@ export const OverviewUsersTable: React.FC<OverviewUsersTableProps> = ({
       },
     },
     { field: "displayName", headerName: "Display Name", flex: 0.45 },
+    ...clientAppColumns,
     {
       field: "vpnServerId",
       headerName: "Server",

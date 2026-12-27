@@ -4,6 +4,7 @@
  * OpenVPN Gate Monitor API
  * OpenAPI spec version: v1
  */
+import type { VpnServerClientsDtoClientAppInfoDto } from './vpnServerClientsDtoClientAppInfoDto';
 
 export interface VpnServerClientsDtoOverviewUserDto {
   /** @nullable */
@@ -18,4 +19,8 @@ export interface VpnServerClientsDtoOverviewUserDto {
   readonly trafficTotalBytes?: number;
   firstSeen?: string;
   lastSeen?: string;
+  /** @nullable */
+  clientApps?: VpnServerClientsDtoClientAppInfoDto[] | null;
+  /** @nullable */
+  quotaPlanName?: string | null;
 }
