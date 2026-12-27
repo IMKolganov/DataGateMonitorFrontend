@@ -8,6 +8,7 @@ import {
 } from "../api/orval/announcements/announcements";
 import type { AnnouncementsResponsesDtoAnnouncementDto } from "../api/orval/model/announcementsResponsesDtoAnnouncementDto";
 import type { AnnouncementsResponsesGetAnnouncementsResponse } from "../api/orval/model/announcementsResponsesGetAnnouncementsResponse";
+import { useConfirm } from "../components/ui/ConfirmDialog.tsx";
 import { errorMessage } from "../utils/errorMessage.ts";
 import { formatDateWithOffset } from "../utils/utils.ts";
 import "../css/Settings.css";
@@ -21,6 +22,7 @@ export default function AnnouncementsSettings() {
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
 
+  const confirm = useConfirm();
   const list = useGetApiAnnouncements({ Limit: LIST_LIMIT });
   const createMutation = usePostApiAnnouncements();
   const deleteMutation = useDeleteApiAnnouncementsId();
@@ -32,7 +34,7 @@ export default function AnnouncementsSettings() {
   async function publish(e: FormEvent) {
     e.preventDefault();
     if (!canPublish) return;
-    if (!window.confirm("Publish this announcement to everyone?")) return;
+    if (!(await confirm({ message: "Publish this announcement to everyone?", confirmLabel: "Publish" }))) return;
 
     try {
       await createMutation.mutateAsync({ data: { title: title.trim(), message: message.trim() } });
@@ -47,7 +49,8 @@ export default function AnnouncementsSettings() {
 
   async function withdraw(item: AnnouncementsResponsesDtoAnnouncementDto) {
     if (item.id == null) return;
-    if (!window.confirm(`Withdraw "${item.title}"? It will disappear from the apps.`)) return;
+    const message = `Withdraw "${item.title}"? It will disappear from the apps.`;
+    if (!(await confirm({ message, tone: "danger", confirmLabel: "Withdraw" }))) return;
 
     try {
       await deleteMutation.mutateAsync({ id: item.id });
