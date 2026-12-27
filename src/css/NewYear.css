@@ -1,0 +1,157 @@
+.login-theme-toggle.winter-toggle {
+  margin-right: 8px;
+}
+
+[data-new-year] {
+  background-color: var(--bg-body);
+  --winter-accent: #83e9e1;
+  --winter-snow: #d3faff;
+  --bg-body: #081726;
+  --bg-header: #102a3c;
+  --bg-content: #102235;
+  --bg-card: #102235;
+  --border-color: #2b485d;
+}
+
+[data-theme="light"] [data-new-year] {
+  --winter-accent: #006963;
+  --winter-snow: #6eaec7;
+  --bg-body: #edf7fd;
+  --bg-header: #e3f4fa;
+  --bg-content: #fff;
+  --bg-card: #fff;
+  --border-color: #bdd9e4;
+}
+
+[data-new-year] .winter-toggle[aria-pressed="true"] {
+  color: var(--winter-accent);
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+[data-new-year] .header {
+  background-image: radial-gradient(ellipse at 30% 0%, #19caa528, transparent 55%),
+    radial-gradient(ellipse at 80% 0%, #498aff30, transparent 60%);
+}
+
+[data-new-year] .header {
+  padding-top: 18px;
+}
+
+[data-new-year] .login-container {
+  position: relative;
+  min-height: 100%;
+  background:
+    linear-gradient(90deg, transparent 20%, var(--bg-body) 34% 66%, transparent 80%) center bottom / 100% auto no-repeat,
+    url("../assets/winter-valley.svg") center bottom / 100% auto no-repeat,
+    radial-gradient(ellipse at 18% 25%, #19caa528, transparent 55%),
+    radial-gradient(ellipse at 80% 10%, #498aff30, transparent 60%),
+    var(--bg-body);
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+[data-new-year] .login-wrapper {
+  position: relative;
+  margin-top: 12px;
+}
+
+[data-new-year] .login-logo-circle {
+  width: 140px;
+  height: 140px;
+  margin-bottom: 8px;
+  filter: drop-shadow(0 0 25px #61d7f44d);
+}
+
+[data-new-year] .login-logo-circle .logo-icon-login {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+[data-new-year] .login {
+  border-radius: 14px;
+  box-shadow: 0 12px 40px #00152726;
+}
+
+@media (max-width: 1000px) {
+  [data-new-year] .login-container {
+    padding-bottom: calc(26vw + 16px);
+    background-size: 0 0, 100% auto, auto, auto, auto;
+  }
+}
+
+[data-new-year] :is(.header, .login-container)::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 19px;
+  background: url("../assets/winter-lights.svg") repeat-x center top;
+  filter: drop-shadow(0 1px 4px #ffe59975);
+  pointer-events: none;
+}
+
+[data-new-year] :is(.login-logo-circle, .header div.logo) {
+  position: relative;
+}
+
+[data-new-year] :is(.login-logo-circle, .header div.logo)::after {
+  content: "";
+  position: absolute;
+  width: 84px;
+  height: 56px;
+  top: -12px;
+  left: 42px;
+  background: url("../assets/winter-hat.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+
+[data-new-year] .header div.logo::after {
+  width: 29px;
+  height: 20px;
+  top: -6px;
+  left: 12px;
+}
+
+[data-new-year] .login-container::after {
+  content: "";
+  position: absolute;
+  inset: -240px 0 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 23%, var(--winter-snow) 1px, transparent 2px),
+    radial-gradient(circle at 67% 81%, var(--winter-snow) 1.5px, transparent 3px),
+    radial-gradient(circle at 39% 53%, var(--winter-snow) 1px, transparent 1.5px),
+    radial-gradient(circle at 86% 37%, var(--winter-snow) 1px, transparent 2px);
+  background-size: 198px 240px;
+  opacity: .55;
+  mask-image: linear-gradient(90deg, black, transparent calc(50% - 205px),
+    transparent calc(50% + 205px), black);
+}
+
+@media (prefers-reduced-motion: no-preference) and (min-width: 500px) {
+  [data-new-year] .login-container::after {
+    animation: winter-snowfall 16s linear infinite;
+  }
+}
+
+@keyframes winter-snowfall {
+  to { transform: translateY(240px); }
+}
+
+@media (max-width: 499px) {
+  [data-new-year] .login-container::after {
+    height: 500px;
+    mask-image: linear-gradient(transparent, black 50%, transparent);
+  }
+  [data-new-year] .login-wrapper {
+    z-index: 1;
+  }
+}
+
+@media (max-width: 850px) {
+  [data-new-year] .nav-links.active {
+    max-height: calc(100dvh - 76px);
+    overflow-y: auto;
+  }
+}

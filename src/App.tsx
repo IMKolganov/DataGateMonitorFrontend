@@ -9,6 +9,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
+import { useTheme } from "./contexts/useTheme";
 import { Header } from "./components/ui/Header.tsx";
 import Footer from "./components/ui/Footer.tsx";
 import "react-toastify/dist/ReactToastify.css";
@@ -117,12 +118,13 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 function App() {
+  const { newYear } = useTheme();
   // Restore JWT expiry timer after full page load so idle refresh runs even if the tab was closed overnight.
   // If the access JWT is already expired, scheduleAutoLogout triggers refresh immediately (same as after 401).
   useEffect(() => restoreAuthSessionOnStartup(), []);
 
   return (
-    <div className="app-container">
+    <div className="app-container" data-new-year={newYear || undefined}>
       <Router>
         <CookieConsentProvider>
         <AdminIdleWarningModal />

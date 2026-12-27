@@ -1,3 +1,4 @@
+import { NewYearToggle } from "../ui/NewYearToggle";
 // src/components/Header.tsx
 import { useState } from "react";
 import { Link } from "react-router-dom";
@@ -13,7 +14,7 @@ import { UserAvatar } from "./UserAvatar";
 export function Header() {
     const [menuOpen, setMenuOpen] = useState(false);
     const user = getCurrentUser();
-    const { theme, toggleTheme } = useTheme();
+    const { theme, toggleTheme, newYear } = useTheme();
     const canViewNotifications = isAdmin(user);
     const { data: unreadCount = 0 } = useNotificationsUnreadCount({
         enabled: canViewNotifications,
@@ -60,6 +61,9 @@ export function Header() {
                         </Link>
                     </li>
 
+                    {newYear != null && (
+                        <li><NewYearToggle onToggle={() => setMenuOpen(false)} /></li>
+                    )}
                     <li>
                         <button
                             type="button"
