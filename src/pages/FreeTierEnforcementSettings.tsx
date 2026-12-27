@@ -27,6 +27,7 @@ import { GridRowActions, RowActionButton } from "../components/ui/GridRowActions
 import "../css/Settings.css";
 import "../css/Table.css";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
 /** ogmMutator unwraps ApiResponse.data at runtime; Orval types still use the Api* wrapper. */
 function unwrapFreeTierCandidatesV2(
   raw: unknown,
@@ -290,6 +291,7 @@ function EnforcementSettingsCard() {
 }
 
 function CandidatesCard() {
+  const confirm = useConfirm();
   const [killBusyKey, setKillBusyKey] = useState<string | null>(null);
   const [queryEnabled, setQueryEnabled] = useState(false);
   const [rowCount, setRowCount] = useState(0);
@@ -334,9 +336,7 @@ function CandidatesCard() {
     const key = `${candidate.commonName}:${revoke ? "revoke" : "kill"}`;
     if (
       revoke &&
-      !window.confirm(
-        `Kill and revoke the OVPN certificate for "${candidate.displayName ?? candidate.commonName}"? They will need a new profile to reconnect.`,
-      )
+      !(await confirm({ message: `Kill and revoke the OVPN certificate for "${candidate.displayName ?? candidate.commonName}"? They will need a new profile to reconnect.`, tone: "danger", title: "Kill and revoke", confirmLabel: "Kill and revoke" }))
     ) {
       return;
     }

@@ -23,6 +23,7 @@ import { errorMessage } from "../utils/errorMessage";
 import { CountryFlag } from "./ui/CountryFlag.tsx";
 import { GridRowActions, RowActionButton } from "./ui/GridRowActions.tsx";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
 type ClientDto = VpnClientInfoDto;
 
 /** Backend may add `userId` before OpenAPI/orval is updated. */
@@ -66,6 +67,7 @@ const ClientsTable: React.FC<ClientsTableProps> = ({
                                                        xrayQueryErrorMessage,
                                                        onClientsChanged,
                                                    }) => {
+  const confirm = useConfirm();
     const { vpnServerId } = useParams<{ vpnServerId?: string }>();
     const [actionBusyKey, setActionBusyKey] = useState<string | null>(null);
     const canXrayAdminActions = clientsStack === "xray" && isAdmin(getCurrentUser());
@@ -270,11 +272,9 @@ const ClientsTable: React.FC<ClientsTableProps> = ({
                                             ? "Revoking…"
                                             : "Revoke client on this node (same as revoking an issued link)."
                                     }
-                                    onClick={() => {
+                                    onClick={async () => {
                                         if (
-                                            !window.confirm(
-                                                `Revoke Xray client "${cn}" on this server? Their profile will stop working; issue a new link if needed.`
-                                            )
+                                            !(await confirm({ message: `Revoke Xray client "${cn}" on this server? Their profile will stop working; issue a new link if needed.`, tone: "danger", title: "Revoke", confirmLabel: "Revoke" }))
                                         )
                                             return;
                                         void postXrayAction("disable-user", cn);
@@ -321,11 +321,9 @@ const ClientsTable: React.FC<ClientsTableProps> = ({
                                             ? "Killing and revoking…"
                                             : "Disconnect and revoke the OVPN certificate; the client cannot reconnect with this profile."
                                     }
-                                    onClick={() => {
+                                    onClick={async () => {
                                         if (
-                                            !window.confirm(
-                                                `Kill and revoke the OVPN certificate for "${cn}"? They will need a new profile to reconnect.`
-                                            )
+                                            !(await confirm({ message: `Kill and revoke the OVPN certificate for "${cn}"? They will need a new profile to reconnect.`, tone: "danger", title: "Kill and revoke", confirmLabel: "Kill and revoke" }))
                                         )
                                             return;
                                         void handleOpenVpnKill(cn, true);
@@ -339,7 +337,7 @@ const ClientsTable: React.FC<ClientsTableProps> = ({
             ];
         }
         return base;
-    }, [canLinkToUserStats, canXrayAdminActions, canOpenVpnAdminActions, actionBusyKey, postXrayAction, handleOpenVpnKill, vpnServerId]);
+    }, [canLinkToUserStats, canXrayAdminActions, canOpenVpnAdminActions, actionBusyKey, postXrayAction, handleOpenVpnKill, vpnServerId, confirm]);
 
     const noRowsLabel = useMemo(() => {
         if (clientsStack !== "xray") return "No connected clients";

@@ -260,6 +260,7 @@
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(2px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -269,7 +270,8 @@
 }
 
 /* Idle warning must sit above header (1100), toasts (~9999), and cookie banner (12000). */
-.modal-overlay.idle-warning-overlay {
+.modal-overlay.idle-warning-overlay,
+.modal-overlay--top {
   z-index: 13000;
 }
 
@@ -283,6 +285,62 @@
   overflow-x: hidden;
   overflow-y: auto;
   box-sizing: border-box;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  outline: none;
+  --modal-accent: var(--text-primary);
+}
+
+.modal--danger { --modal-accent: #f85149; }
+.modal--warning { --modal-accent: #d29922; }
+.modal--info { --modal-accent: #58a6ff; }
+.modal--success { --modal-accent: #3fb950; }
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.modal-title__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--modal-accent);
+  background: color-mix(in srgb, var(--modal-accent) 14%, transparent);
+}
+
+.modal-title__text {
+  overflow-wrap: anywhere;
+}
+
+.modal-body {
+  padding: 16px 20px;
+}
+
+.modal-body--flush {
+  padding: 0;
+}
+
+.modal-message {
+  color: var(--text-secondary);
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid var(--border-color);
 }
 
 .modal-header {
@@ -300,17 +358,30 @@
 }
 
 .modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
   background: none;
   border: none;
+  border-radius: 6px;
   color: var(--text-muted);
-  font-size: 24px;
+  font-size: 15px;
   cursor: pointer;
   line-height: 1;
-  padding: 0 4px;
+  padding: 0;
+  margin-left: 12px;
 }
 
 .modal-close:hover {
   color: var(--text-primary);
+  background: var(--btn-secondary-bg);
+}
+
+.modal-close:focus-visible {
+  outline: 2px solid var(--input-focus-border);
 }
 
 .quota-plan-modal form {
