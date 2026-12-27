@@ -124,6 +124,7 @@ export default function AnnouncementsSettings() {
                   <p>{item.message}</p>
                   <span className="settings-item-description">
                     #{item.id} · {item.createdAt ? formatDateWithOffset(new Date(item.createdAt)) : ""}
+                    {item.readCount != null && ` · Read by ${item.readCount}`}
                   </span>
                 </div>
                 <button

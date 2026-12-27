@@ -11,7 +11,7 @@ const { createMutate, deleteMutate, refetch } = vi.hoisted(() => ({
 vi.mock("react-toastify", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 vi.mock("../api/orval/announcements/announcements", () => ({
   useGetApiAnnouncements: () => ({
-    data: { items: [{ id: 7, title: "Old news", message: "Body", createdAt: "2026-01-01T00:00:00Z" }] },
+    data: { items: [{ id: 7, title: "Old news", message: "Body", createdAt: "2026-01-01T00:00:00Z", readCount: 3 }] },
     isPending: false,
     isFetching: false,
     isError: false,
@@ -56,6 +56,12 @@ describe("AnnouncementsSettings", () => {
 
     expect(createMutate).not.toHaveBeenCalled();
     expect(deleteMutate).not.toHaveBeenCalled();
+  });
+
+  it("shows how many users read an announcement", () => {
+    render(<AnnouncementsSettings />);
+
+    expect(screen.getByText(/Read by 3/)).toBeInTheDocument();
   });
 
   it("withdraws a published announcement", async () => {

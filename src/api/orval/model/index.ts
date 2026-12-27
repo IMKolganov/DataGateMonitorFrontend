@@ -6,6 +6,7 @@
  */
 
 export * from './announcementsRequestsCreateAnnouncementRequest';
+export * from './announcementsRequestsMarkAnnouncementsReadRequest';
 export * from './announcementsResponsesDtoAnnouncementDto';
 export * from './announcementsResponsesGetAnnouncementsResponse';
 export * from './apiAnnouncementsResponsesDtoAnnouncementDto';

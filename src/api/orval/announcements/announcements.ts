@@ -25,6 +25,7 @@ import type {
 
 import type {
   AnnouncementsRequestsCreateAnnouncementRequest,
+  AnnouncementsRequestsMarkAnnouncementsReadRequest,
   ApiAnnouncementsResponsesDtoAnnouncementDto,
   ApiAnnouncementsResponsesGetAnnouncementsResponse,
   ApiSystemBoolean,
@@ -200,6 +201,67 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getPostApiAnnouncementsMutationOptions(options), queryClient);
+    }
+    export const postApiAnnouncementsRead = (
+    announcementsRequestsMarkAnnouncementsReadRequest?: AnnouncementsRequestsMarkAnnouncementsReadRequest,
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiSystemBoolean>(
+      {url: `/api/announcements/read`, method: 'POST',
+      headers: {'Content-Type': 'application/json-patch+json', },
+      data: announcementsRequestsMarkAnnouncementsReadRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPostApiAnnouncementsReadMutationKey = () => ['postApiAnnouncementsRead'] as const;
+
+export const getPostApiAnnouncementsReadMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAnnouncementsRead>>, TError,PostApiAnnouncementsReadMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+): UseMutationOptions<Awaited<ReturnType<typeof postApiAnnouncementsRead>>, TError,PostApiAnnouncementsReadMutationVariables, TContext> => {
+
+const mutationKey = getPostApiAnnouncementsReadMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof postApiAnnouncementsRead>>, PostApiAnnouncementsReadMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  postApiAnnouncementsRead(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PostApiAnnouncementsReadMutationResult = NonNullable<Awaited<ReturnType<typeof postApiAnnouncementsRead>>>
+    export type PostApiAnnouncementsReadMutationBody = AnnouncementsRequestsMarkAnnouncementsReadRequest | undefined
+    export type PostApiAnnouncementsReadMutationError = unknown
+    export type PostApiAnnouncementsReadMutationVariables = {data?: AnnouncementsRequestsMarkAnnouncementsReadRequest}
+
+    export const usePostApiAnnouncementsRead = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof postApiAnnouncementsRead>>, TError,PostApiAnnouncementsReadMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof postApiAnnouncementsRead>>,
+        TError,
+        PostApiAnnouncementsReadMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPostApiAnnouncementsReadMutationOptions(options), queryClient);
     }
     export const deleteApiAnnouncementsId = (
     id: number,
