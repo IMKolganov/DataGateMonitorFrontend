@@ -9,9 +9,12 @@ vi.mock("../utils/auth/authSelectors", () => ({
   isAdmin: () => true,
 }));
 
-vi.mock("../hooks/useProxyTrafficFlow", () => ({
-  useProxyTrafficFlow: () => ({ flows: [], connected: false }),
-}));
+const node = vi.hoisted(() => ({ serverType: 0, version: "1.2.5.90" }));
+const useProxyTrafficFlow = vi.hoisted(() =>
+  vi.fn((..._args: [boolean, number?]) => ({ flows: [], connectionState: "connected", lastError: null })),
+);
+
+vi.mock("../hooks/useProxyTrafficFlow", () => ({ useProxyTrafficFlow }));
 
 vi.mock("../components/VpnMap", () => ({ default: () => <div data-testid="vpn-map" /> }));
 vi.mock("../components/ClientsTable", () => ({ default: () => <div data-testid="clients-table" /> }));
@@ -32,7 +35,7 @@ vi.mock("../api/orval/vpn-servers/vpn-servers", () => ({
       vpnServer: {
         id: 4,
         serverName: "Edge-4",
-        serverType: VpnServerType.OpenVpn,
+        serverType: node.serverType,
       },
     },
     isLoading: false,
@@ -51,11 +54,11 @@ vi.mock("../api/orval/vpn-servers-v3/vpn-servers-v3", () => ({
             vpnServer: {
               id: 4,
               serverName: "Edge-4",
-              serverType: VpnServerType.OpenVpn,
+              serverType: node.serverType,
             },
           },
           vpnServerStatusLogResponse: {
-            version: "1.2.5.90",
+            version: node.version,
           },
         },
       ],
@@ -115,6 +118,9 @@ import GeneralServerDetails from "./GeneralServerDetails";
 describe("GeneralServerDetails", () => {
   beforeEach(() => {
     localStorage.clear();
+    useProxyTrafficFlow.mockClear();
+    node.serverType = VpnServerType.OpenVpn;
+    node.version = "1.2.5.90";
   });
 
   it("renders refresh, live toggle, and VPN clients heading", () => {
@@ -129,5 +135,35 @@ describe("GeneralServerDetails", () => {
     expect(screen.getByText("Live")).toBeInTheDocument();
     expect(screen.getByText(/VPN Clients \(Connected\)/i)).toBeInTheDocument();
     expect(screen.getByTestId("openvpn-process-controls")).toBeInTheDocument();
+  });
+
+  const renderServer = () =>
+    renderWithProviders(
+      <Routes>
+        <Route path="/servers/:vpnServerId" element={<GeneralServerDetails />} />
+      </Routes>,
+      { route: "/servers/4" },
+    );
+
+  it.each([
+    ["new enough OpenVPN node", VpnServerType.OpenVpn, "1.2.5.54", true],
+    ["old OpenVPN node", VpnServerType.OpenVpn, "1.2.5.53", false],
+    // Xray status reports the core version, so the backend gates the node instead.
+    ["Xray node", VpnServerType.Xray, "26.10.21", true],
+  ])("subscribes to live traffic for %s: %s %s", (_name, serverType, version, enabled) => {
+    node.serverType = serverType;
+    node.version = version;
+
+    renderServer();
+
+    expect(useProxyTrafficFlow).toHaveBeenLastCalledWith(enabled, 4);
+  });
+
+  it("shows the traffic stream state on an Xray server", () => {
+    node.serverType = VpnServerType.Xray;
+
+    renderServer();
+
+    expect(screen.getByText(/Traffic stream:/)).toHaveTextContent("requires Xray manager >= 1.1.2.36");
   });
 });

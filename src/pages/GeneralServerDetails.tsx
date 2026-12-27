@@ -487,7 +487,9 @@ export function GeneralServerDetails() {
     const serverEntity: VpnServerDto | undefined =
         serverWithStatus?.vpnServerResponses?.vpnServer ?? serverBasicPayload?.vpnServer;
 
-    const trafficFlowHub = useProxyTrafficFlow(isLive && proxyTrafficFlowSupported, numericServerId);
+    // The backend only listens to Xray nodes new enough to publish flows, so no version gate here.
+    const trafficFlowEnabled = isLive && (proxyTrafficFlowSupported || xrayClientsEnabled);
+    const trafficFlowHub = useProxyTrafficFlow(trafficFlowEnabled, numericServerId);
 
     const serverLocation = useMemo<[number, number] | null>(() => {
         const lat = serverEntity?.latitude;
@@ -733,15 +735,18 @@ export function GeneralServerDetails() {
                             <FaMapMarkerAlt className="icon" aria-hidden />
                             <span>{xrayClientsEnabled ? "Client locations" : "VPN Client Locations"}</span>
                         </h3>
-                        {openVpnQueriesEnabled && isLive ? (
+                        {clientInsightsEnabled && isLive ? (
                             <p className="server-details__muted server-details__traffic-hint">
                                 Traffic stream:{" "}
-                                {proxyTrafficFlowSupported ? (
+                                {proxyTrafficFlowSupported || xrayClientsEnabled ? (
                                     <>
                                         <code>{trafficFlowHub.connectionState}</code>
                                         {trafficFlowHub.lastError ? ` (${trafficFlowHub.lastError})` : ""}
                                         {" | Flows: "}
                                         {trafficFlowHub.flows.length}
+                                        {xrayClientsEnabled && trafficFlowHub.flows.length === 0
+                                            ? " (no active clients, or requires Xray manager >= 1.1.2.36)"
+                                            : ""}
                                     </>
                                 ) : (
                                     <>{proxyTrafficFlowUnsupportedReason}</>
@@ -752,7 +757,7 @@ export function GeneralServerDetails() {
                             clients={mapClients}
                             serverLocation={serverLocation}
                             serverName={serverName}
-                            trafficFlows={openVpnQueriesEnabled && isLive && proxyTrafficFlowSupported ? trafficFlowHub.flows : []}
+                            trafficFlows={trafficFlowEnabled ? trafficFlowHub.flows : []}
                         />
                     </section>
                 </>
