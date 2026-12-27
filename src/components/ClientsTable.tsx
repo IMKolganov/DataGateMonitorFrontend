@@ -23,6 +23,7 @@ import { errorMessage } from "../utils/errorMessage";
 import { CountryFlag } from "./ui/CountryFlag.tsx";
 import { GridRowActions, RowActionButton } from "./ui/GridRowActions.tsx";
 
+import { clientAppColumns, clientAppRowFields } from "./openvpn/clientAppColumns.tsx";
 import { useConfirm } from "../components/ui/ConfirmDialog";
 type ClientDto = VpnClientInfoDto;
 
@@ -167,6 +168,7 @@ const ClientsTable: React.FC<ClientsTableProps> = ({
             country: [client.country, client.region, client.city].filter(Boolean).join(", "),
             countryCode: client.country ?? "",
             _cn: commonName,
+            ...clientAppRowFields(client),
         };
     });
 
@@ -214,6 +216,7 @@ const ClientsTable: React.FC<ClientsTableProps> = ({
             },
         },
         { field: "displayName", headerName: "Display Name", flex: 0.6 },
+        ...clientAppColumns,
         { field: "remoteIp", headerName: "Remote Address", flex: 0.6 },
         {
             field: "proxyRealIp",

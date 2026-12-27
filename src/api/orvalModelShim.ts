@@ -101,6 +101,7 @@ export type { UserResponsesDtoUserDto as UserDto } from "./orval/model/userRespo
 export type { UserQuotaPlansDtoUserQuotaPlanDto as UserQuotaPlanDto } from "./orval/model/userQuotaPlansDtoUserQuotaPlanDto";
 export type { UserRolesResponsesUserRoleAssignmentResponse as UserRoleAssignmentResponse } from "./orval/model/userRolesResponsesUserRoleAssignmentResponse";
 export type { UserResponsesUsersResponse as UsersResponse } from "./orval/model/userResponsesUsersResponse";
+export type { VpnServerClientsDtoClientAppInfoDto as ClientAppInfoDto } from "./orval/model/vpnServerClientsDtoClientAppInfoDto";
 export type { VpnServersDtoVpnClientInfoDto as VpnClientInfoDto } from "./orval/model/vpnServersDtoVpnClientInfoDto";
 export type { VpnServersDtoVpnServerDto as VpnServerDto } from "./orval/model/vpnServersDtoVpnServerDto";
 export type { VpnServersRequestsAddServerRequest as AddServerRequest } from "./orval/model/vpnServersRequestsAddServerRequest";
