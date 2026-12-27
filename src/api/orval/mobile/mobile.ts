@@ -25,10 +25,16 @@ import type {
 
 import type {
   ApiMobileResponsesInstallationIdResponse,
+  ApiMobileResponsesInstalledAppsPageResponse,
+  ApiMobileResponsesInstalledAppsSummaryResponse,
   ApiMobileResponsesPutInstalledAppsResponse,
+  ApiMobileResponsesRecommendedBypassAppsResponse,
   ApiSystemString,
+  GetApiMobileInstalledAppsParams,
+  GetApiMobileInstalledAppsSummaryParams,
   MobileRequestsInstallationIdRequest,
-  MobileRequestsPutInstalledAppsRequest
+  MobileRequestsPutInstalledAppsRequest,
+  MobileRequestsPutRecommendedBypassAppsRequest
 } from '../model';
 
 import { ogmMutator } from '../../mutator';
@@ -174,6 +180,327 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getPutApiMobileInstalledAppsMutationOptions(options), queryClient);
+    }
+    export const getApiMobileInstalledApps = (
+    params?: GetApiMobileInstalledAppsParams,
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiMobileResponsesInstalledAppsPageResponse>(
+      {url: `/api/mobile/installed-apps`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetApiMobileInstalledAppsQueryKey = (params?: GetApiMobileInstalledAppsParams,) => {
+    return [
+    `/api/mobile/installed-apps`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiMobileInstalledAppsQueryOptions = <TData = Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError = unknown>(params?: GetApiMobileInstalledAppsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiMobileInstalledAppsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiMobileInstalledApps>>> = ({ signal }) => getApiMobileInstalledApps(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiMobileInstalledAppsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiMobileInstalledApps>>>
+export type GetApiMobileInstalledAppsQueryError = unknown
+
+
+export function useGetApiMobileInstalledApps<TData = Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError = unknown>(
+ params: undefined |  GetApiMobileInstalledAppsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiMobileInstalledApps>>,
+          TError,
+          Awaited<ReturnType<typeof getApiMobileInstalledApps>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiMobileInstalledApps<TData = Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError = unknown>(
+ params?: GetApiMobileInstalledAppsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiMobileInstalledApps>>,
+          TError,
+          Awaited<ReturnType<typeof getApiMobileInstalledApps>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiMobileInstalledApps<TData = Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError = unknown>(
+ params?: GetApiMobileInstalledAppsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetApiMobileInstalledApps<TData = Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError = unknown>(
+ params?: GetApiMobileInstalledAppsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledApps>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiMobileInstalledAppsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getApiMobileInstalledAppsSummary = (
+    params?: GetApiMobileInstalledAppsSummaryParams,
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiMobileResponsesInstalledAppsSummaryResponse>(
+      {url: `/api/mobile/installed-apps/summary`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetApiMobileInstalledAppsSummaryQueryKey = (params?: GetApiMobileInstalledAppsSummaryParams,) => {
+    return [
+    `/api/mobile/installed-apps/summary`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiMobileInstalledAppsSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError = unknown>(params?: GetApiMobileInstalledAppsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiMobileInstalledAppsSummaryQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>> = ({ signal }) => getApiMobileInstalledAppsSummary(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiMobileInstalledAppsSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>>
+export type GetApiMobileInstalledAppsSummaryQueryError = unknown
+
+
+export function useGetApiMobileInstalledAppsSummary<TData = Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError = unknown>(
+ params: undefined |  GetApiMobileInstalledAppsSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiMobileInstalledAppsSummary<TData = Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError = unknown>(
+ params?: GetApiMobileInstalledAppsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>,
+          TError,
+          Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiMobileInstalledAppsSummary<TData = Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError = unknown>(
+ params?: GetApiMobileInstalledAppsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetApiMobileInstalledAppsSummary<TData = Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError = unknown>(
+ params?: GetApiMobileInstalledAppsSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileInstalledAppsSummary>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiMobileInstalledAppsSummaryQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const getApiMobileRecommendedBypassApps = (
+
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiMobileResponsesRecommendedBypassAppsResponse>(
+      {url: `/api/mobile/recommended-bypass-apps`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetApiMobileRecommendedBypassAppsQueryKey = () => {
+    return [
+    `/api/mobile/recommended-bypass-apps`
+    ] as const;
+    }
+
+
+export const getGetApiMobileRecommendedBypassAppsQueryOptions = <TData = Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiMobileRecommendedBypassAppsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>> = ({ signal }) => getApiMobileRecommendedBypassApps(requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiMobileRecommendedBypassAppsQueryResult = NonNullable<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>>
+export type GetApiMobileRecommendedBypassAppsQueryError = unknown
+
+
+export function useGetApiMobileRecommendedBypassApps<TData = Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError = unknown>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>,
+          TError,
+          Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiMobileRecommendedBypassApps<TData = Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>,
+          TError,
+          Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiMobileRecommendedBypassApps<TData = Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetApiMobileRecommendedBypassApps<TData = Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError = unknown>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiMobileRecommendedBypassApps>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiMobileRecommendedBypassAppsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+export const putApiMobileRecommendedBypassApps = (
+    mobileRequestsPutRecommendedBypassAppsRequest?: MobileRequestsPutRecommendedBypassAppsRequest,
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiMobileResponsesRecommendedBypassAppsResponse>(
+      {url: `/api/mobile/recommended-bypass-apps`, method: 'PUT',
+      headers: {'Content-Type': 'application/json-patch+json', },
+      data: mobileRequestsPutRecommendedBypassAppsRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPutApiMobileRecommendedBypassAppsMutationKey = () => ['putApiMobileRecommendedBypassApps'] as const;
+
+export const getPutApiMobileRecommendedBypassAppsMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiMobileRecommendedBypassApps>>, TError,PutApiMobileRecommendedBypassAppsMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiMobileRecommendedBypassApps>>, TError,PutApiMobileRecommendedBypassAppsMutationVariables, TContext> => {
+
+const mutationKey = getPutApiMobileRecommendedBypassAppsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiMobileRecommendedBypassApps>>, PutApiMobileRecommendedBypassAppsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  putApiMobileRecommendedBypassApps(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiMobileRecommendedBypassAppsMutationResult = NonNullable<Awaited<ReturnType<typeof putApiMobileRecommendedBypassApps>>>
+    export type PutApiMobileRecommendedBypassAppsMutationBody = MobileRequestsPutRecommendedBypassAppsRequest | undefined
+    export type PutApiMobileRecommendedBypassAppsMutationError = unknown
+    export type PutApiMobileRecommendedBypassAppsMutationVariables = {data?: MobileRequestsPutRecommendedBypassAppsRequest}
+
+    export const usePutApiMobileRecommendedBypassApps = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiMobileRecommendedBypassApps>>, TError,PutApiMobileRecommendedBypassAppsMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiMobileRecommendedBypassApps>>,
+        TError,
+        PutApiMobileRecommendedBypassAppsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutApiMobileRecommendedBypassAppsMutationOptions(options), queryClient);
     }
     export const getApiMobileHealthcheck = (
 

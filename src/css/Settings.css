@@ -1130,3 +1130,14 @@ button.tab.tab--with-icon {
   margin: 4px 0;
   white-space: pre-wrap;
 }
+
+/* Label and control of one filter stay together when the filter row wraps. */
+.android-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.android-filter .input {
+  width: 13rem;
+}
