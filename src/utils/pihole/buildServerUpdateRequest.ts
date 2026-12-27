@@ -22,6 +22,8 @@ export function buildUpdateServerRequest(
     isDefault: server.isDefault ?? false,
     isOnline: server.isOnline ?? false,
     isDisabled: server.isDisabled ?? false,
+    isAdminOnly: server.isAdminOnly ?? false,
+    isExcludedFromStatistics: server.isExcludedFromStatistics ?? false,
     latitude: server.latitude ?? null,
     longitude: server.longitude ?? null,
     isEnableWss: server.isEnableWss ?? false,

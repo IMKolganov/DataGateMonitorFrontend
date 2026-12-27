@@ -31,5 +31,7 @@ export interface VpnServersRequestsUpdateServerRequest {
   /** @nullable */
   tagIds?: number[] | null;
   isDisabled?: boolean;
+  isAdminOnly?: boolean;
+  isExcludedFromStatistics?: boolean;
   isDeleted?: boolean;
 }

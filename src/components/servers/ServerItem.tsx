@@ -123,6 +123,8 @@ const ServerItem: React.FC<Props> = ({
     const stackLabel = vpnServerTypeLabel(vpnServer?.serverType as number | undefined);
     const isDefault = !!vpnServer?.isDefault;
     const isDisabled = Boolean(vpnServer?.isDisabled);
+    const isAdminOnly = Boolean(vpnServer?.isAdminOnly);
+    const isServiceServer = Boolean(vpnServer?.isExcludedFromStatistics);
     const isDeleted = Boolean(vpnServer?.isDeleted);
     const isOnlineFromApi = !!vpnServer?.isOnline;
     // Soft-deleted rows are not polled; never show Online even if DB still has a stale flag.
@@ -171,6 +173,19 @@ const ServerItem: React.FC<Props> = ({
                                 title="Server is soft-deleted and hidden from the default list."
                             >
                                 Deleted
+                            </span>
+                        )}
+                        {isAdminOnly && (
+                            <span className="server-disabled-pill" title="Only admins see this server.">
+                                Admins only
+                            </span>
+                        )}
+                        {isServiceServer && (
+                            <span
+                                className="server-disabled-pill"
+                                title="Service server: not counted in all-server statistics."
+                            >
+                                Service
                             </span>
                         )}
                         {isDisabled && (
