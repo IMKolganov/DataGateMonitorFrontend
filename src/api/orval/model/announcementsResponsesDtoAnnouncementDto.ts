@@ -12,4 +12,7 @@ export interface AnnouncementsResponsesDtoAnnouncementDto {
   /** @nullable */
   message?: string | null;
   createdAt?: string;
+  isRead?: boolean;
+  /** @nullable */
+  readCount?: number | null;
 }
