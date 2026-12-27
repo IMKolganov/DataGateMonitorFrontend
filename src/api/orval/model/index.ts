@@ -493,6 +493,7 @@ export * from './vpnServerCertsResponsesDtoMonitorServerCertificate';
 export * from './vpnServerCertsResponsesGetAllCertificatesResponse';
 export * from './vpnServerCertsResponsesGetCertificatesV2Response';
 export * from './vpnServerCertsResponsesRevokeCertificateResponse';
+export * from './vpnServerClientsDtoClientAppInfoDto';
 export * from './vpnServerClientsDtoGeoPointAggDto';
 export * from './vpnServerClientsDtoOverviewMetaDto';
 export * from './vpnServerClientsDtoOverviewSeriesRowDto';

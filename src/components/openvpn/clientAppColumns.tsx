@@ -24,7 +24,7 @@ function ClientAppsCell({ apps }: { apps: ClientAppInfoDto[] }) {
       {apps.map((app, index) => {
         const warning = `Outdated DataGate app, latest is ${app.latestVersion}`;
         return (
-          <span key={app.raw} title={app.raw}>
+          <span key={app.raw ?? index} title={app.raw ?? undefined}>
             {index > 0 ? ", " : ""}
             {app.isOutdated ? (
               <span role="img" aria-label={warning} title={warning} style={{ marginRight: 4 }}>
