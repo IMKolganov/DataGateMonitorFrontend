@@ -56,6 +56,8 @@ const GeneralSettings = lazy(() => import("./pages/GeneralSettings"));
 const GeoLiteDbSettings = lazy(() => import("./pages/GeoLiteDbSettings"));
 const NotificationVpnProfileSettings = lazy(() => import("./pages/NotificationVpnProfileSettings"));
 const AndroidCrashReportsSettings = lazy(() => import("./pages/AndroidCrashReportsSettings"));
+const AndroidSettings = lazy(() => import("./pages/AndroidSettings"));
+const AndroidInstalledApps = lazy(() => import("./pages/AndroidInstalledApps"));
 const WindowsCrashReportsSettings = lazy(() => import("./pages/WindowsCrashReportsSettings"));
 const PerformanceSettings = lazy(() => import("./pages/PerformanceSettings"));
 const TelegramBotSettings = lazy(() => import("./pages/TelegramBotSettings"));
@@ -229,7 +231,12 @@ function App() {
                       />
                       <Route path="announcements" element={withSuspense(<AnnouncementsSettings />)} />
                       <Route path="email-broadcast" element={withSuspense(<EmailBroadcastSettings />)} />
-                      <Route path="android-crashes" element={withSuspense(<AndroidCrashReportsSettings />)} />
+                      <Route path="android" element={withSuspense(<AndroidSettings />)}>
+                        <Route index element={<Navigate to="crashes" replace />} />
+                        <Route path="crashes" element={withSuspense(<AndroidCrashReportsSettings />)} />
+                        <Route path="apps" element={withSuspense(<AndroidInstalledApps />)} />
+                      </Route>
+                      <Route path="android-crashes" element={<Navigate to="../android/crashes" replace />} />
                       <Route path="windows-crashes" element={withSuspense(<WindowsCrashReportsSettings />)} />
                       <Route path="performance" element={withSuspense(<PerformanceSettings />)} />
                       <Route path="admin-password" element={withSuspense(<AdminPasswordRecoverySettings />)} />

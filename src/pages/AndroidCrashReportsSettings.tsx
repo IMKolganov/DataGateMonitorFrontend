@@ -27,6 +27,7 @@ type RecentCrashReportDto = {
   exception?: string | null;
   message?: string | null;
   tag?: string | null;
+  appVersion?: string | null;
   stacktrace?: string | null;
   payloadRaw?: string | null;
 };
@@ -34,6 +35,10 @@ type RecentCrashReportDto = {
 const DEFAULT_LIMIT = 100;
 const MIN_LIMIT = 1;
 const MAX_LIMIT = 200;
+
+function distinct(values: (string | null | undefined)[]): string[] {
+  return [...new Set(values.filter((v): v is string => Boolean(v)))].sort();
+}
 
 async function getRecentCrashes(limit: number): Promise<RecentCrashReportDto[]> {
   const token = localStorage.getItem(ACCESS_TOKEN_KEY);
@@ -50,6 +55,10 @@ export default function AndroidCrashReportsSettings() {
   const [limitInput, setLimitInput] = useState<string>(String(DEFAULT_LIMIT));
   const [appliedLimit, setAppliedLimit] = useState<number>(DEFAULT_LIMIT);
   const [processFilter, setProcessFilter] = useState<string>("");
+  const [versionFilter, setVersionFilter] = useState<string>("");
+  const [deviceFilter, setDeviceFilter] = useState<string>("");
+  const [kindFilter, setKindFilter] = useState<string>("");
+  const [textFilter, setTextFilter] = useState<string>("");
   const [selectedCrash, setSelectedCrash] = useState<RecentCrashReportDto | null>(null);
 
   const crashesQuery = useQuery({
@@ -58,12 +67,25 @@ export default function AndroidCrashReportsSettings() {
     staleTime: 10_000,
   });
 
+  // Filters apply to the reports already loaded (see Limit).
+  const rows = useMemo(() => crashesQuery.data ?? [], [crashesQuery.data]);
+  const versions = useMemo(() => distinct(rows.map((r) => r.appVersion)), [rows]);
+  const kinds = useMemo(() => distinct(rows.map((r) => r.kind)), [rows]);
+
   const filteredRows = useMemo(() => {
-    const rows = crashesQuery.data ?? [];
-    const filter = processFilter.trim().toLowerCase();
-    if (!filter) return rows;
-    return rows.filter((r) => (r.appProcess ?? "").toLowerCase().includes(filter));
-  }, [crashesQuery.data, processFilter]);
+    const contains = (filter: string, ...values: (string | null | undefined)[]) => {
+      const needle = filter.trim().toLowerCase();
+      return !needle || values.some((v) => (v ?? "").toLowerCase().includes(needle));
+    };
+    return rows.filter(
+      (r) =>
+        contains(processFilter, r.appProcess) &&
+        contains(deviceFilter, r.device) &&
+        contains(textFilter, r.exception, r.message, r.tag, r.stacktrace) &&
+        (!versionFilter || r.appVersion === versionFilter) &&
+        (!kindFilter || r.kind === kindFilter),
+    );
+  }, [rows, processFilter, versionFilter, deviceFilter, kindFilter, textFilter]);
 
   const columns: GridColDef[] = [
     { field: "id", headerName: "ID", width: 90 },
@@ -75,6 +97,12 @@ export default function AndroidCrashReportsSettings() {
     },
     { field: "appProcess", headerName: "App process", flex: 0.35, minWidth: 180 },
     { field: "fileName", headerName: "File", flex: 0.25, minWidth: 150 },
+    {
+      field: "appVersion",
+      headerName: "Version",
+      width: 110,
+      valueGetter: (_value, row: RecentCrashReportDto) => row.appVersion ?? "",
+    },
     { field: "parseStatus", headerName: "Parse", width: 110 },
     {
       field: "thread",
@@ -170,43 +198,102 @@ export default function AndroidCrashReportsSettings() {
 
   return (
     <div>
-      <h2 className="settings-page__h2-with-icon">
+      <h3 className="android-filter">
         <FaBug className="icon" aria-hidden />
         <span>Android crash reports</span>
-      </h2>
+      </h3>
 
       <p className="settings-item-description" style={{ marginBottom: 14, maxWidth: 980 }}>
         Shows recent mobile crash reports from `api/v1/mobile/crash-ingest/recent`. Data is already redacted by backend.
       </p>
 
       <div className="settings-item" style={{ marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
-        <label htmlFor="android-crash-limit">Limit</label>
-        <input
-          id="android-crash-limit"
-          type="number"
-          min={MIN_LIMIT}
-          max={MAX_LIMIT}
-          className="input"
-          style={{ width: 120 }}
-          value={limitInput}
-          onChange={(e) => setLimitInput(e.target.value)}
-        />
+        <span className="android-filter">
+          <label htmlFor="android-crash-limit">Limit</label>
+          <input
+            id="android-crash-limit"
+            type="number"
+            min={MIN_LIMIT}
+            max={MAX_LIMIT}
+            className="input"
+            value={limitInput}
+            onChange={(e) => setLimitInput(e.target.value)}
+          />
+        </span>
         <button type="button" className="btn secondary" onClick={applyLimit}>
           Apply
         </button>
 
-        <label htmlFor="android-crash-process-filter" style={{ marginLeft: 8 }}>
-          Filter by process
-        </label>
-        <input
-          id="android-crash-process-filter"
-          type="text"
-          className="input"
-          style={{ minWidth: 260 }}
-          placeholder="com.imkolganov.datagate"
-          value={processFilter}
-          onChange={(e) => setProcessFilter(e.target.value)}
-        />
+        <span className="android-filter">
+          <label htmlFor="android-crash-process-filter">
+            Filter by process
+          </label>
+          <input
+            id="android-crash-process-filter"
+            type="text"
+            className="input"
+            placeholder="com.imkolganov.datagate"
+            value={processFilter}
+            onChange={(e) => setProcessFilter(e.target.value)}
+          />
+        </span>
+
+        <span className="android-filter">
+          <label htmlFor="android-crash-version-filter">Version</label>
+          <select
+            id="android-crash-version-filter"
+            className="input"
+            value={versionFilter}
+            onChange={(e) => setVersionFilter(e.target.value)}
+          >
+            <option value="">All</option>
+            {versions.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </span>
+
+        <span className="android-filter">
+          <label htmlFor="android-crash-kind-filter">Kind</label>
+          <select
+            id="android-crash-kind-filter"
+            className="input"
+            value={kindFilter}
+            onChange={(e) => setKindFilter(e.target.value)}
+          >
+            <option value="">All</option>
+            {kinds.map((k) => (
+              <option key={k} value={k}>
+                {k}
+              </option>
+            ))}
+          </select>
+        </span>
+
+        <span className="android-filter">
+          <label htmlFor="android-crash-device-filter">Device</label>
+          <input
+            id="android-crash-device-filter"
+            type="text"
+            className="input"
+            value={deviceFilter}
+            onChange={(e) => setDeviceFilter(e.target.value)}
+          />
+        </span>
+
+        <span className="android-filter">
+          <label htmlFor="android-crash-text-filter">Search</label>
+          <input
+            id="android-crash-text-filter"
+            type="text"
+            className="input"
+            placeholder="Exception, message, stacktrace"
+            value={textFilter}
+            onChange={(e) => setTextFilter(e.target.value)}
+          />
+        </span>
 
         <button type="button" className="btn secondary" onClick={() => void crashesQuery.refetch()}>
           <FaSync className={`icon ${crashesQuery.isFetching ? "icon-spin" : ""}`} aria-hidden /> Refresh
