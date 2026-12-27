@@ -1,9 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders } from "../test/renderWithProviders";
 import { Settings } from "./Settings";
+
+// The shell preloads these routes, but the test renders stub outlets.
+vi.mock("./TelegramBotSettings", () => ({}));
+vi.mock("./CertExpirySettings", () => ({}));
 
 function renderSettings(route = "/settings/general") {
   return renderWithProviders(

@@ -1,7 +1,13 @@
+import { ConfirmProvider } from "../components/ui/ConfirmDialog";
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { toast } from "react-toastify";
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createElement, type ReactNode } from "react";
+
+vi.mock("react-toastify", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const authState = vi.hoisted(() => ({ admin: true }));
 const signalRState = vi.hoisted(() => ({
@@ -113,7 +119,7 @@ function makePayload() {
 
 function wrapper(queryClient: QueryClient) {
   return ({ children }: { children: ReactNode }) =>
-    createElement(QueryClientProvider, { client: queryClient }, children);
+    createElement(QueryClientProvider, { client: queryClient }, createElement(ConfirmProvider, { children }));
 }
 
 describe("useServersWithStatusList helpers", () => {
@@ -245,25 +251,42 @@ describe("useServersWithStatusList", () => {
     expect(result.current.visibleServers.map((s) => s.id)).toEqual([1]);
   });
 
+  it("keeps the server visible and reports failed deletion", async () => {
+    const user = userEvent.setup();
+    vi.mocked(deleteApiOpenVpnServersDeleteVpnServerId).mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => useServersWithStatusList(), { wrapper: wrapper(new QueryClient()) });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    act(() => { void result.current.handleDelete(1); });
+    await user.click(screen.getByRole("button", { name: "Delete server" }));
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("Failed to delete Alpha"));
+    expect(result.current.visibleServers.some((s) => s.id === 1)).toBe(true);
+
+  });
+
   it("soft-deletes in cache for admins instead of removing the row", async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
     const { result } = renderHook(() => useServersWithStatusList(), {
       wrapper: wrapper(queryClient),
     });
 
     await waitFor(() => expect(result.current.loading).toBe(false));
 
-    await act(async () => {
-      await result.current.handleDelete(1);
-    });
-
+    act(() => { void result.current.handleDelete(1); });
+    const dialog = screen.getByRole("alertdialog", { name: "Delete server" });
+    expect(dialog).toHaveTextContent("Alpha (#1)");
+    expect(dialog).toHaveTextContent("IP: 81.27.100.144");
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(deleteApiOpenVpnServersDeleteVpnServerId).not.toHaveBeenCalled();
+    act(() => { void result.current.handleDelete(1); });
+    await user.click(screen.getByRole("button", { name: "Delete server" }));
     expect(deleteApiOpenVpnServersDeleteVpnServerId).toHaveBeenCalledWith(1);
     await waitFor(() => {
       const alpha = result.current.servers.find((s) => s.id === 1);
       expect(alpha?.raw.vpnServerResponses?.vpnServer?.isDeleted).toBe(true);
     });
-    confirmSpy.mockRestore();
+
   });
 
   it("applies hub isOnline onto wsOnline for live Online/Offline badges", async () => {

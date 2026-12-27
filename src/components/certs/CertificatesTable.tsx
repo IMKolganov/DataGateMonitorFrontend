@@ -102,9 +102,12 @@ const CertificatesTable: React.FC<CertificatesTableProps> = ({
   );
 
   // Drop stale selection when filters, page, or server change.
-  React.useEffect(() => {
+  const scope = JSON.stringify([vpnServerId, searchQuery, selectedStatus, serialNumberQuery, certsGridPage, certsPageSize]);
+  const [selectionScope, setSelectionScope] = useState(scope);
+  if (selectionScope !== scope) {
+    setSelectionScope(scope);
     setRowSelectionModel(emptyGridSelection());
-  }, [searchQuery, selectedStatus, serialNumberQuery, certsGridPage, certsPageSize, vpnServerId]);
+  }
 
   const rows = useMemo(
     () =>
@@ -261,6 +264,7 @@ const CertificatesTable: React.FC<CertificatesTableProps> = ({
           />
           <select
             id="certificates-search-status"
+            aria-label="Certificate status"
             name="certificateSearchStatus"
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}

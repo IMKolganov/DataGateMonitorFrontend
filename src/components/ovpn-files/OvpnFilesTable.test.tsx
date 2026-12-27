@@ -27,6 +27,7 @@ const revokeMutate = vi.fn();
 const downloadMutate = vi.fn();
 
 vi.mock("../../api/orval/open-vpn-files/open-vpn-files.ts", () => ({
+  usePostApiOpenVpnFilesRevokeFileForce: () => ({ mutateAsync: vi.fn(), isPending: false }),
   usePostApiOpenVpnFilesRevokeFile: () => ({
     mutateAsync: revokeMutate,
     isPending: false,

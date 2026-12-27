@@ -3,7 +3,7 @@ import React from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import "../css/ServerForm.css";
 import "../css/OvpnFileConfigForm.css";
-import { FaArrowLeft, FaPlus, FaCopy, FaCheckCircle, FaTrash } from "react-icons/fa";
+import { FaArrowLeft, FaPlus, FaSave, FaCopy, FaCheckCircle, FaTrash } from "react-icons/fa";
 import { toast } from "react-toastify";
 
 import {
@@ -138,19 +138,12 @@ function unwrapServerDto(raw: GetByIdResult | undefined): VpnServerDto | null {
   return dto;
 }
 
-function getAllowedItemsByVpnServer(raw: unknown): QuotaPlanAllowedServerDto[] {
-  if (raw == null) return [];
-  const r = raw as Record<string, unknown>;
-  if (Array.isArray(r.items)) return r.items as QuotaPlanAllowedServerDto[];
-  const data = r.data as Record<string, unknown> | undefined;
-  if (data && Array.isArray(data.items)) return data.items as QuotaPlanAllowedServerDto[];
-  const unwrapped = unwrapMaybeApiResponse<{ items?: QuotaPlanAllowedServerDto[] | null }>(
-    raw as
-      | { items?: QuotaPlanAllowedServerDto[] | null }
-      | ApiEnvelope<{ items?: QuotaPlanAllowedServerDto[] | null }>
-      | undefined,
-  );
-  return unwrapped?.items ?? [];
+function assignedPlanIds(raw: unknown): number[] | null {
+  const response = raw as ApiEnvelope<{ items?: QuotaPlanAllowedServerDto[] }> & { items?: QuotaPlanAllowedServerDto[] };
+  const items = response?.items ?? response?.data?.items;
+  if (response?.success === false || !Array.isArray(items)) return null;
+  const ids = items.map((item) => item?.quotaPlanId);
+  return ids.every((id): id is number => typeof id === "number" && id > 0) ? ids : null;
 }
 
 function unwrapNewServerIdFromAdd(raw: unknown): number | null {
@@ -438,13 +431,17 @@ function toNumberOrNull(value: string): number | null {
 }
 
 const ServerForm: React.FC = () => {
-  const confirm = useConfirm();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
   const { serverId } = useParams<{ serverId?: string }>();
   const idNum = Number(serverId || 0);
   const duplicateFromId = parseDuplicateFromParam(searchParams.get(DUPLICATE_FROM_QUERY));
+  return <ServerEditor key={`${idNum}:${duplicateFromId}`} idNum={idNum} duplicateFromId={duplicateFromId} />;
+};
+
+const ServerEditor = ({ idNum, duplicateFromId }: { idNum: number; duplicateFromId: number }) => {
+  const navigate = useNavigate();
+  const confirm = useConfirm();
+  const queryClient = useQueryClient();
   const isDuplicate = idNum <= 0 && duplicateFromId > 0;
   /** Edit id, or source id when prefilling a duplicate create form. */
   const loadServerId = idNum > 0 ? idNum : duplicateFromId;
@@ -461,23 +458,22 @@ const ServerForm: React.FC = () => {
     () => readGroupsPayload(groupsQuery.data),
     [groupsQuery.data],
   );
-  const [selectedGroupTarget, setSelectedGroupTarget] = React.useState<string>(UNGROUPED_GROUP_ID);
-  const initialGroupHydrated = React.useRef(false);
-
-  React.useEffect(() => {
-    initialGroupHydrated.current = false;
-    setSelectedGroupTarget(UNGROUPED_GROUP_ID);
-  }, [idNum, duplicateFromId]);
+  const [groupDraft, setGroupDraft] = React.useState<string | null>(null);
+  const initialGroup = loadServerId
+    ? findGroupForServer(groups, loadServerId)?.id ?? unwrapServerDto(serverResp)?.groupId
+    : null;
+  const selectedGroupTarget = groupDraft ?? String(initialGroup ?? UNGROUPED_GROUP_ID);
 
   const getPlansMutation = usePostApiQuotaPlansGetAll();
   const [quotaPlans, setQuotaPlans] = React.useState<QuotaPlanDto[]>([]);
-  const [selectedQuotaPlanIds, setSelectedQuotaPlanIds] = React.useState<number[]>([]);
-  const [quotaPlansHydrated, setQuotaPlansHydrated] = React.useState(false);
-
-  const { data: allowedByServerRaw, isFetched: allowedPlansFetched } =
-    useGetApiQuotaPlanAllowedServersGetByVpnServerIdVpnServerId(loadServerId, {
-      query: { enabled: loadServerId > 0 },
-    });
+  const assignedPlans = useGetApiQuotaPlanAllowedServersGetByVpnServerIdVpnServerId(loadServerId, {
+    query: { enabled: loadServerId > 0 },
+  });
+  const initialPlans = loadServerId ? assignedPlanIds(assignedPlans.data) : [];
+  const plansFailed = loadServerId > 0 && (assignedPlans.isError || (assignedPlans.isSuccess && !initialPlans));
+  const plansReady = !loadServerId || (assignedPlans.isSuccess && initialPlans !== null);
+  const [planDraft, setPlanDraft] = React.useState<number[] | null>(null);
+  const selectedQuotaPlanIds = planDraft ?? initialPlans ?? [];
 
   const allTags = React.useMemo(() => {
     const raw = tagsResp as { tags?: { id?: number; name?: string | null }[]; data?: { tags?: { id?: number; name?: string | null }[] } } | undefined;
@@ -506,21 +502,6 @@ const ServerForm: React.FC = () => {
     createDate: new Date().toISOString(),
     lastUpdate: new Date().toISOString(),
   });
-
-  React.useEffect(() => {
-    if (!loadServerId || initialGroupHydrated.current) return;
-    if (!groupsQuery.isFetched) return;
-    const fromGroups = findGroupForServer(groups, loadServerId)?.id ?? null;
-    if (fromGroups != null) {
-      setSelectedGroupTarget(String(fromGroups));
-      initialGroupHydrated.current = true;
-      return;
-    }
-    if (!serverResp) return;
-    const fromDto = unwrapServerDto(serverResp)?.groupId ?? serverData.groupId ?? null;
-    setSelectedGroupTarget(fromDto != null ? String(fromDto) : UNGROUPED_GROUP_ID);
-    initialGroupHydrated.current = true;
-  }, [loadServerId, groups, groupsQuery.isFetched, serverResp, serverData.groupId]);
 
   const isOpenVpnForQueries = (serverData.serverType ?? VpnServerType.OpenVpn) === VpnServerType.OpenVpn;
 
@@ -564,25 +545,10 @@ const ServerForm: React.FC = () => {
     },
   });
 
-  const [ovpnConfig, setOvpnConfig] = React.useState({
-    vpnServerIp: "",
-    vpnServerPort: 1194,
-    configTemplate: OPEN_VPN_EXPORT_TEMPLATE,
-  });
-
   const [copyStatus, setCopyStatus] = React.useState<"Copy" | "Copied!">("Copy");
-  const [appliedAllowedPlansKey, setAppliedAllowedPlansKey] = React.useState("");
-
-  const [quotaScopeId, setQuotaScopeId] = React.useState(idNum);
-  if (quotaScopeId !== idNum) {
-    setQuotaScopeId(idNum);
-    setAppliedAllowedPlansKey("");
-    setQuotaPlansHydrated(!idNum);
-    if (!idNum) setSelectedQuotaPlanIds([]);
-  }
-
-  React.useEffect(() => {
-    getPlansMutation.mutate(
+  const { mutate: fetchPlans } = getPlansMutation;
+  const loadPlans = React.useCallback(() => {
+    fetchPlans(
       { data: { includeInactive: true } },
       {
         onSuccess: (raw) => {
@@ -593,28 +559,8 @@ const ServerForm: React.FC = () => {
         },
       }
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- mutation result reference is unstable; `mutate` is stable (TanStack Query v5)
-  }, [getPlansMutation.mutate]);
-
-  const allowedPlansKey = React.useMemo(
-    () => (allowedByServerRaw ? JSON.stringify(allowedByServerRaw) : `empty:${allowedPlansFetched}`),
-    [allowedByServerRaw, allowedPlansFetched],
-  );
-  if ((idNum > 0 || isDuplicate) && allowedPlansKey !== appliedAllowedPlansKey) {
-    setAppliedAllowedPlansKey(allowedPlansKey);
-    if (allowedByServerRaw) {
-      const items = getAllowedItemsByVpnServer(allowedByServerRaw);
-      setSelectedQuotaPlanIds(
-        items
-          .map((i) => i.quotaPlanId)
-          .filter((x): x is number => typeof x === "number"),
-      );
-      setQuotaPlansHydrated(true);
-    } else if (allowedPlansFetched) {
-      setSelectedQuotaPlanIds([]);
-      setQuotaPlansHydrated(true);
-    }
-  }
+  }, [fetchPlans]);
+  React.useEffect(loadPlans, [loadPlans]);
 
   const visibleQuotaPlans = React.useMemo(() => {
     return quotaPlans
@@ -685,15 +631,16 @@ const ServerForm: React.FC = () => {
     [ovpnConfigData],
   );
 
-  React.useEffect(() => {
-    if (!loadedOvpnConfig) return;
-    const templateFromApi = (loadedOvpnConfig.configTemplate ?? "").trim();
-    setOvpnConfig({
-      vpnServerIp: (loadedOvpnConfig.vpnServerIp ?? "").trim(),
-      vpnServerPort: Number(loadedOvpnConfig.vpnServerPort ?? 1194) || 1194,
-      configTemplate: templateFromApi || OPEN_VPN_EXPORT_TEMPLATE,
-    });
-  }, [loadedOvpnConfig]);
+  const [configDraft, setConfigDraft] = React.useState<{
+    vpnServerIp: string;
+    vpnServerPort: number;
+    configTemplate: string;
+  } | null>(null);
+  const ovpnConfig = configDraft ?? {
+    vpnServerIp: loadedOvpnConfig?.vpnServerIp?.trim() ?? "",
+    vpnServerPort: Number(loadedOvpnConfig?.vpnServerPort) || 1194,
+    configTemplate: loadedOvpnConfig?.configTemplate?.trim() || OPEN_VPN_EXPORT_TEMPLATE,
+  };
 
   const validateForm = () => {
     let ok = true;
@@ -765,17 +712,17 @@ const ServerForm: React.FC = () => {
     }
 
     if (name === "vpnServerIp") {
-      setOvpnConfig((p) => ({ ...p, vpnServerIp: value }));
+      setConfigDraft({ ...ovpnConfig, vpnServerIp: value });
       return;
     }
 
     if (name === "vpnServerPort") {
-      setOvpnConfig((p) => ({ ...p, vpnServerPort: Number(value) || 0 }));
+      setConfigDraft({ ...ovpnConfig, vpnServerPort: Number(value) || 0 });
       return;
     }
 
     if (name === "configTemplate") {
-      setOvpnConfig((p) => ({ ...p, configTemplate: value }));
+      setConfigDraft({ ...ovpnConfig, configTemplate: value });
       return;
     }
   };
@@ -865,11 +812,23 @@ const ServerForm: React.FC = () => {
     }
   };
 
+  const dirty = React.useRef(false);
+  const leaveForm = async (path: string) => {
+    if (!dirty.current || await confirm({
+      title: "Discard changes?",
+      message: "Your unsaved changes to this server will be lost.",
+      tone: "warning",
+      confirmLabel: "Discard changes",
+      cancelLabel: "Keep editing",
+    })) navigate(path);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) return;
+    if (!plansReady || !validateForm()) return;
 
     const persistGroupIfNeeded = async (vpnServerId: number) => {
+      if (idNum && groupDraft === null) return;
       const target = parseGroupAssignTarget(selectedGroupTarget);
       if (target == null) return;
       const currentId = findGroupForServer(groups, vpnServerId)?.id ?? null;
@@ -924,27 +883,32 @@ const ServerForm: React.FC = () => {
 
         await updateMutation.mutateAsync({ data: payload });
 
+        const failures: string[] = [];
         try {
           await persistGroupIfNeeded(idNum);
         } catch {
-          toast.warning("Server saved, but group assignment failed.");
+          failures.push("group assignment");
         }
-
         if (isOpenVpnServer) {
-          await saveOvpnConfigMutation.mutateAsync({
-            data: {
-              vpnServerId: idNum,
-              vpnServerIp: String(ovpnConfig.vpnServerIp ?? "").trim(),
-              vpnServerPort: ovpnConfig.vpnServerPort || 1194,
-              configTemplate: ovpnConfig.configTemplate || null,
-            },
-          });
+          try {
+            await saveOvpnConfigMutation.mutateAsync({
+              data: {
+                vpnServerId: idNum,
+                vpnServerIp: String(ovpnConfig.vpnServerIp ?? "").trim(),
+                vpnServerPort: ovpnConfig.vpnServerPort || 1194,
+                configTemplate: ovpnConfig.configTemplate || null,
+              },
+            });
+          } catch {
+            failures.push("OpenVPN export config");
+          }
         }
-
         invalidateQuotaCaches(idNum);
-        toast.success(
-          isOpenVpnServer ? "Server and OpenVPN config updated successfully!" : "Server updated successfully!",
-        );
+        if (failures.length) {
+          toast.warning(`Server saved. Could not save ${failures.join(" and ")}. Review and retry.`);
+          return;
+        }
+        toast.success(isOpenVpnServer ? "Server and OpenVPN config updated successfully!" : "Server updated successfully!");
         navigate("/");
       } else {
         const payload: AddServerRequest = {
@@ -1098,7 +1062,7 @@ const ServerForm: React.FC = () => {
             </p>
           )}
 
-          <form className="server-form" onSubmit={handleSubmit}>
+          <form className="server-form" onChange={() => { dirty.current = true; }} onSubmit={handleSubmit}>
             <div className="form-group">
               <label htmlFor="ServerName">Server Name *</label>
               <input
@@ -1121,7 +1085,7 @@ const ServerForm: React.FC = () => {
                 name="serverGroup"
                 className="input"
                 value={selectedGroupTarget}
-                onChange={(e) => setSelectedGroupTarget(e.target.value)}
+                onChange={(e) => setGroupDraft(e.target.value)}
                 disabled={isFetching}
               >
                 <option value={UNGROUPED_GROUP_ID}>Ungrouped</option>
@@ -1183,21 +1147,23 @@ const ServerForm: React.FC = () => {
               </label>
             </div>
 
-            <div className="form-group checkbox-container">
-              <label className="checkbox-label">
-                <input
-                    type="checkbox"
-                    name="isOnline"
-                    checked={Boolean(serverData.isOnline)}
-                    onChange={handleCheckboxChange}
-                    disabled={isFetching}
-                />
-                <div className="checkbox-content">
-                  <span className="checkbox-title">Online</span>
-                  <span className="checkbox-description">Show this server as online.</span>
-                </div>
-              </label>
-            </div>
+            {!idNum && (
+              <div className="form-group checkbox-container">
+                <label className="checkbox-label">
+                  <input
+                      type="checkbox"
+                      name="isOnline"
+                      checked={Boolean(serverData.isOnline)}
+                      onChange={handleCheckboxChange}
+                      disabled={isFetching}
+                  />
+                  <div className="checkbox-content">
+                    <span className="checkbox-title">Online</span>
+                    <span className="checkbox-description">Show this server as online.</span>
+                  </div>
+                </label>
+              </div>
+            )}
 
             <div className="form-group checkbox-container">
               <label className="checkbox-label">
@@ -1247,8 +1213,7 @@ const ServerForm: React.FC = () => {
                 <div className="checkbox-content">
                   <span className="checkbox-title">Disable background polling</span>
                   <span className="checkbox-description">
-                    When enabled, the dashboard background service must not poll this server (OpenVPN/Xray
-                    metrics). Requires API support for <code>isDisabled</code>.
+                    Stop collecting metrics from this server. Existing VPN sessions stay connected.
                   </span>
                 </div>
               </label>
@@ -1449,7 +1414,12 @@ const ServerForm: React.FC = () => {
                         disabled={isFetching || deleteTagMutation.isPending}
                         onClick={async () => {
                           if (tag.id == null) return;
-                          if (!(await confirm({ message: `Delete tag "${tag.name ?? ""}"? It will be removed from all servers.`, tone: "danger", title: "Remove", confirmLabel: "Remove" }))) return;
+                          if (!(await confirm({
+                            title: "Delete tag",
+                            message: `"${tag.name ?? ""}" will be removed from all servers.`,
+                            tone: "danger",
+                            confirmLabel: "Delete tag",
+                          }))) return;
                           deleteTagMutation.mutate({ id: tag.id });
                         }}
                       >
@@ -1467,8 +1437,19 @@ const ServerForm: React.FC = () => {
                 Select which quota plans may use this server. You can change this later when editing the server.
               </p>
               <div className="tags-checkbox-list">
-                {idNum > 0 && !quotaPlansHydrated ? (
+                {plansFailed ? (
+                  <div role="alert">
+                    Could not load assigned quota plans. Saving is disabled to protect existing assignments.{" "}
+                    <button type="button" className="btn secondary" disabled={assignedPlans.isFetching}
+                      onClick={() => void assignedPlans.refetch()}>Retry</button>
+                  </div>
+                ) : !plansReady ? (
                   <p className="quota-plans-loading">Loading assigned quota plans…</p>
+                ) : getPlansMutation.isError ? (
+                  <div role="alert">
+                    Could not load the list of quota plans.{" "}
+                    <button type="button" className="btn secondary" onClick={loadPlans}>Retry</button>
+                  </div>
                 ) : visibleQuotaPlans.length === 0 ? (
                   <span className="form-hint">
                     {getPlansMutation.isPending ? "Loading quota plans…" : "No quota plans defined. Create them under Settings → Quota plans."}
@@ -1488,9 +1469,9 @@ const ServerForm: React.FC = () => {
                             type="checkbox"
                             checked={selectedQuotaPlanIds.includes(pid)}
                             onChange={() => {
-                              setSelectedQuotaPlanIds((prev) =>
-                                prev.includes(pid) ? prev.filter((x) => x !== pid) : [...prev, pid]
-                              );
+                              setPlanDraft(selectedQuotaPlanIds.includes(pid)
+                                ? selectedQuotaPlanIds.filter((x) => x !== pid)
+                                : [...selectedQuotaPlanIds, pid]);
                             }}
                             disabled={isFetching}
                           />
@@ -1586,7 +1567,7 @@ const ServerForm: React.FC = () => {
                   <button
                     type="button"
                     className="btn secondary"
-                    onClick={() => navigate(`/`)}
+                    onClick={() => leaveForm("/")}
                     disabled={postSetupBusy}
                   >
                     {FaArrowLeft({ className: "icon" })} Back
@@ -1599,7 +1580,7 @@ const ServerForm: React.FC = () => {
                       className="btn secondary"
                       disabled={postSetupBusy}
                       title="Create a new server starting from this one’s settings"
-                      onClick={() => navigate(duplicateServerPath(idNum))}
+                      onClick={() => leaveForm(duplicateServerPath(idNum))}
                     >
                       {FaCopy({ className: "icon" })} Duplicate
                     </button>
@@ -1609,17 +1590,17 @@ const ServerForm: React.FC = () => {
                       className="btn primary"
                       disabled={
                     postSetupBusy ||
-                    ((idNum > 0 || isDuplicate) && !quotaPlansHydrated) ||
+                    !plansReady ||
                     addMutation.isPending ||
                     updateMutation.isPending ||
                     (((serverData.serverType ?? VpnServerType.OpenVpn) === VpnServerType.OpenVpn) &&
                       saveOvpnConfigMutation.isPending)
                   }
                   >
-                    {FaPlus({ className: "icon" })}{" "}
+                    {idNum ? <FaSave className="icon" /> : <FaPlus className="icon" />}{" "}
                     {postSetupBusy
                       ? "Configuring server…"
-                      : addMutation.isPending
+                      : addMutation.isPending || updateMutation.isPending || saveOvpnConfigMutation.isPending
                         ? "Saving server…"
                         : idNum
                           ? "Update Server"

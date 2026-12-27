@@ -1,3 +1,4 @@
+import "../../css/Settings.css";
 import { useEffect, useId, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FaTimes } from "react-icons/fa";
@@ -75,6 +76,20 @@ export function Modal({
   useEffect(() => {
     if (!open || !dismissible || !onClose) return;
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab" && modalStack[modalStack.length - 1] === id.current) {
+        const panel = panelRef.current;
+        if (!panel) return;
+        const focusable = panel.querySelectorAll<HTMLElement>(
+          'button:enabled, input:enabled:not([type="hidden"]), select:enabled, textarea:enabled, a[href], [tabindex="0"]',
+        );
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!first || document.activeElement === panel || !panel.contains(document.activeElement) ||
+            document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault();
+          ((e.shiftKey ? last : first) ?? panel).focus();
+        }
+      }
       if (e.key === "Escape" && modalStack[modalStack.length - 1] === id.current) {
         e.stopPropagation();
         onClose();
