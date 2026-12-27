@@ -11,6 +11,19 @@
   --bg-content: #102235;
   --bg-card: #102235;
   --border-color: #2b485d;
+  --bg-content-alt: #17324a;
+  --bg-header-bar: #102a3c;
+  --input-bg: #0b1c2c;
+  --btn-secondary-bg: #17344d;
+  --btn-secondary-hover: #21496a;
+  --btn-secondary-text: #d3f1fb;
+  --border-color-selected: #5fa8bd;
+  --color-spinner-track: #2b485d;
+  --text-muted: #8fb0c6;
+  --winter-grid-row: #0c1e30;
+  --winter-grid-hover: #173a55;
+  --winter-grid-head: #143650;
+  --winter-grid-head-text: #bdf4ee;
 }
 
 [data-theme="light"] [data-new-year] {
@@ -21,6 +34,19 @@
   --bg-content: #fff;
   --bg-card: #fff;
   --border-color: #bdd9e4;
+  --bg-content-alt: #e4f2f9;
+  --bg-header-bar: #e3f4fa;
+  --input-bg: #fff;
+  --btn-secondary-bg: #dff0f8;
+  --btn-secondary-hover: #c8e5f2;
+  --btn-secondary-text: #123b52;
+  --border-color-selected: #2f7f95;
+  --color-spinner-track: #bdd9e4;
+  --text-muted: #4f6b7d;
+  --winter-grid-row: #fafdff;
+  --winter-grid-hover: #e4f3fb;
+  --winter-grid-head: #d8eef8;
+  --winter-grid-head-text: #07534f;
 }
 
 [data-new-year] .winter-toggle[aria-pressed="true"] {
@@ -153,5 +179,84 @@
   [data-new-year] .nav-links.active {
     max-height: calc(100dvh - 76px);
     overflow-y: auto;
+  }
+}
+
+/* Data grids ship their own greys (TableStyle.tsx); the extra .MuiDataGrid-root wins over them. */
+[data-new-year] .MuiDataGrid-root {
+  --DataGrid-containerBackground: var(--winter-grid-head);
+  --DataGrid-pinnedBackground: var(--winter-grid-head);
+  --DataGrid-rowBorderColor: var(--border-color);
+  border: 1px solid var(--border-color);
+}
+
+[data-new-year] .MuiDataGrid-root .MuiDataGrid-row {
+  background-color: var(--winter-grid-row);
+}
+
+[data-new-year] .MuiDataGrid-root .MuiDataGrid-row:hover {
+  background-color: var(--winter-grid-hover);
+}
+
+[data-new-year] .MuiDataGrid-root :is(.MuiDataGrid-columnHeaders, .MuiDataGrid-columnHeader, .MuiDataGrid-filler, .MuiDataGrid-scrollbarFiller) {
+  background-color: var(--winter-grid-head);
+}
+
+[data-new-year] .MuiDataGrid-root {
+  background-color: var(--bg-content);
+}
+
+/* MUI paints the fillers beside the header and scrollbars with higher specificity. */
+[data-new-year] .MuiDataGrid-root :is(.MuiDataGrid-filler, .MuiDataGrid-scrollbarFiller) {
+  background-color: var(--winter-grid-head) !important;
+}
+
+[data-new-year] .MuiDataGrid-root .MuiDataGrid-scrollbar {
+  background-color: var(--bg-content) !important;
+}
+
+[data-new-year] .MuiDataGrid-root .MuiDataGrid-columnHeader .MuiIconButton-root {
+  background-color: transparent;
+}
+
+[data-new-year] .MuiDataGrid-root .MuiDataGrid-columnHeader {
+  color: var(--winter-grid-head-text);
+}
+
+[data-new-year] .MuiDataGrid-root :is(.MuiDataGrid-footerContainer, .MuiDataGrid-toolbarContainer, .MuiDataGrid-overlay) {
+  background-color: var(--bg-content);
+  border-color: var(--border-color);
+}
+
+[data-new-year] .MuiDataGrid-root .MuiDataGrid-cell {
+  border-color: var(--border-color);
+}
+
+[data-new-year] .MuiDataGrid-root :is(.MuiDataGrid-virtualScroller, .MuiDataGrid-scrollbar) {
+  scrollbar-color: var(--border-color-selected) var(--bg-content);
+}
+
+[data-new-year] .footer {
+  padding: 22px 0.75rem 6px;
+  background:
+    url("../assets/winter-lights.svg") repeat-x center top,
+    url("../assets/winter-footer.svg") left 2% bottom / 260px 64px no-repeat,
+    url("../assets/winter-footer.svg") right 2% bottom / 260px 64px no-repeat,
+    var(--bg-body);
+}
+
+.footer-greeting {
+  margin-right: 8px;
+  color: var(--winter-accent);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  [data-new-year] .footer {
+    padding-bottom: 60px;
+    background:
+      url("../assets/winter-lights.svg") repeat-x center top,
+      url("../assets/winter-footer.svg") center bottom / 260px 64px no-repeat,
+      var(--bg-body);
   }
 }
