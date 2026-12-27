@@ -10,6 +10,7 @@ import {
 import type { DataGateOpenVpnManagerOpenVpnProcessResponsesOpenVpnProcessStatusResponse } from "../../api/orval/model";
 import { errorMessage } from "../../utils/errorMessage";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 type ProcessStatus = DataGateOpenVpnManagerOpenVpnProcessResponsesOpenVpnProcessStatusResponse;
 type Action = "start" | "restart" | "kill";
 
@@ -47,6 +48,7 @@ function formatPhase(status: ProcessStatus | undefined): string {
  * Status is polled from that VPN server's manager (each node is independent).
  */
 export function OpenVpnProcessControls({ vpnServerId, disabled = false }: Props) {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const inFlight = useRef(false);
   const [busy, setBusy] = useState<Action | null>(null);
@@ -87,20 +89,31 @@ export function OpenVpnProcessControls({ vpnServerId, disabled = false }: Props)
       return;
     }
 
-    if (action === "restart") {
-      const ok = window.confirm(
-        "Restart OpenVPN on this node? All connected VPN clients will be disconnected.",
+    // Claim the slot before asking: the dialog is async, so repeated clicks must not queue more runs.
+    inFlight.current = true;
+    if (action === "restart" || action === "kill") {
+      const ok = await confirm(
+        action === "restart"
+          ? {
+              title: "Restart OpenVPN",
+              message: "Restart OpenVPN on this node? All connected VPN clients will be disconnected.",
+              tone: "warning",
+              confirmLabel: "Restart",
+            }
+          : {
+              title: "Stop OpenVPN",
+              message:
+                "Stop (kill) OpenVPN on this node? All connected VPN clients will be disconnected. The manager API stays up.",
+              tone: "danger",
+              confirmLabel: "Stop",
+            },
       );
-      if (!ok) return;
-    }
-    if (action === "kill") {
-      const ok = window.confirm(
-        "Stop (kill) OpenVPN on this node? All connected VPN clients will be disconnected. The manager API stays up.",
-      );
-      if (!ok) return;
+      if (!ok) {
+        inFlight.current = false;
+        return;
+      }
     }
 
-    inFlight.current = true;
     setBusy(action);
     setActionError(null);
     setLastMessage(null);

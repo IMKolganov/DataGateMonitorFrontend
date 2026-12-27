@@ -49,7 +49,9 @@ import {
   getGetApiVpnServerGroupsGetAllQueryKey,
 } from "../../api/orval/vpn-server-groups/vpn-server-groups";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 const ServersGrid: React.FC = () => {
+  const confirm = useConfirm();
   const {
     canManage,
     servers,
@@ -179,7 +181,7 @@ const ServersGrid: React.FC = () => {
   };
 
   const deleteGroup = async (id: number, name: string) => {
-    if (!window.confirm(`Delete "${name}"? Servers will become ungrouped.`)) return;
+    if (!(await confirm({ message: `Delete "${name}"? Servers will become ungrouped.`, tone: "danger", title: "Delete", confirmLabel: "Delete" }))) return;
     try {
       await deleteGroupMutation.mutateAsync({ id });
       toast.success("Group deleted");

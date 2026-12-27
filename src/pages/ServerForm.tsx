@@ -83,6 +83,7 @@ import { unwrapMaybeApiResponse } from "./TelegramBotSettings/unwrapApiResponse"
 import { errorMessage } from "../utils/errorMessage";
 import { VpnServerType, vpnServerTypeLabel, supportsPiHoleIntegration } from "../constants/vpnServerType";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
 type GetByIdResult = Awaited<ReturnType<typeof getApiOpenVpnServersGetVpnServerId>>;
 
 function asRecord(v: unknown): Record<string, unknown> | null {
@@ -435,6 +436,7 @@ function toNumberOrNull(value: string): number | null {
 }
 
 const ServerForm: React.FC = () => {
+  const confirm = useConfirm();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
@@ -1394,9 +1396,9 @@ const ServerForm: React.FC = () => {
                         className="btn secondary btn-icon-small"
                         title="Delete tag"
                         disabled={isFetching || deleteTagMutation.isPending}
-                        onClick={() => {
+                        onClick={async () => {
                           if (tag.id == null) return;
-                          if (!window.confirm(`Delete tag "${tag.name ?? ""}"? It will be removed from all servers.`)) return;
+                          if (!(await confirm({ message: `Delete tag "${tag.name ?? ""}"? It will be removed from all servers.`, tone: "danger", title: "Remove", confirmLabel: "Remove" }))) return;
                           deleteTagMutation.mutate({ id: tag.id });
                         }}
                       >

@@ -25,6 +25,7 @@ import {
 } from "../../utils/gridPageSelection";
 import "../../css/Table.css";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 const safeFormatDate = (input?: string | null): string => {
   if (!input) return "";
   const date = new Date(input);
@@ -133,6 +134,7 @@ export function OvpnOriginLabels({ isLocal, isServiceProfile }: { isLocal: boole
 }
 
 const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loading, origins }) => {
+  const confirm = useConfirm();
   const { mutateAsync: revokeMutate, isPending: revokePending } = usePostApiOpenVpnFilesRevokeFile();
   const { mutateAsync: forceRevokeMutate } = usePostApiOpenVpnFilesRevokeFileForce();
   const { mutateAsync: downloadMutate, isPending: downloadPending } = usePostApiOpenVpnFilesDownloadFile();
@@ -234,12 +236,10 @@ const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loa
         labels.length <= 5
           ? labels.join(", ")
           : `${labels.slice(0, 3).join(", ")} and ${labels.length - 3} more`;
-      const confirmed = window.confirm(
-        confirmMessage ??
+      const confirmed = (await confirm({ message: confirmMessage ??
           (unique.length === 1
             ? `Are you sure you want to revoke OVPN file ${labels[0]}?`
-            : `Are you sure you want to revoke ${unique.length} OVPN files?\n\n${preview}\n\nThis cannot be undone.`),
-      );
+            : `Are you sure you want to revoke ${unique.length} OVPN files?\n\n${preview}\n\nThis cannot be undone.`), tone: "danger", title: "Revoke", confirmLabel: "Revoke" }));
       if (!confirmed) return;
 
       setBulkProgress({ done: 0, total: unique.length });
@@ -257,10 +257,8 @@ const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loa
             } catch (err: unknown) {
               if (!isCertificateNotFound(err)) throw err;
               const label = row.commonName || row.fileName || String(row.numericId);
-              const revokeAnyway = window.confirm(
-                `The certificate for ${label} was not found on the VPN server, so it cannot be revoked there.\n\n` +
-                  `Revoke anyway? The profile will be marked as revoked and moved to the revoked files.`,
-              );
+              const revokeAnyway = (await confirm({ message: `The certificate for ${label} was not found on the VPN server, so it cannot be revoked there.\n\n` +
+                  `Revoke anyway? The profile will be marked as revoked and moved to the revoked files.`, tone: "warning", title: "Certificate not found", confirmLabel: "Revoke anyway" }));
               if (!revokeAnyway) throw new Error("Skipped: certificate not found on the VPN server.");
               await forceRevokeMutate({ data });
             }
@@ -287,7 +285,7 @@ const OvpnFilesTable: React.FC<Props> = ({ ovpnFiles, vpnServerId, onRevoke, loa
         setBulkProgress(null);
       }
     },
-    [vpnServerId, revokeMutate, forceRevokeMutate, onRevoke, clearSelection],
+    [vpnServerId, revokeMutate, forceRevokeMutate, onRevoke, clearSelection, confirm],
   );
 
   const handleRevoke = useCallback(

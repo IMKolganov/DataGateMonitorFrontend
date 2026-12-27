@@ -17,6 +17,7 @@ import type {
 import type { ApiEnvelope } from "../TelegramBotSettings/unwrapApiResponse";
 import { unwrapMaybeApiResponse } from "../TelegramBotSettings/unwrapApiResponse";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 function actorLabel(item: UserDtoUserPasswordHistoryItemDto): string {
   const name = item.setByDisplayName?.trim();
   switch (item.setByActor) {
@@ -36,6 +37,7 @@ type Props = {
 };
 
 export function UserPasswordAdminSection({ userId }: Props) {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [newPassword, setNewPassword] = useState("");
   const [reason, setReason] = useState("");
@@ -108,7 +110,7 @@ export function UserPasswordAdminSection({ userId }: Props) {
     });
   };
 
-  const handleRestore = (item: UserDtoUserPasswordHistoryItemDto) => {
+  const handleRestore = async (item: UserDtoUserPasswordHistoryItemDto) => {
     if (item.id == null) return;
     if (item.isCurrent) {
       toast.info("This hash is already the active password.");
@@ -117,7 +119,7 @@ export function UserPasswordAdminSection({ userId }: Props) {
     const when = item.recordedAtUtc
       ? new Date(item.recordedAtUtc).toLocaleString()
       : `#${item.id}`;
-    if (!window.confirm(`Restore password from history entry (${when})?`)) return;
+    if (!(await confirm({ message: `Restore password from history entry (${when})?`, tone: "warning", title: "Restore password", confirmLabel: "Restore" }))) return;
     restoreMutation.mutate({ id: userId, historyId: item.id });
   };
 

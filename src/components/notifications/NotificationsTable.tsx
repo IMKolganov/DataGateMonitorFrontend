@@ -8,7 +8,8 @@ import type {
   NotificationItemDto,
 } from "../../api/orvalModelShim";
 import { EnumsDeliveryStatus } from "../../api/orval/model";
-import { FaCheck, FaExpandAlt, FaServer } from "react-icons/fa";
+import { FaCheck, FaExpandAlt, FaInfoCircle, FaServer } from "react-icons/fa";
+import { Modal } from "../ui/Modal.tsx";
 import { GridRowActions, RowActionButton } from "../ui/GridRowActions.tsx";
 import { SectionErrorBoundary } from "../ui/SectionErrorBoundary.tsx";
 import {
@@ -310,27 +311,23 @@ const NotificationsTable: React.FC<NotificationsTableProps> = ({
           />
 
           {detailsText != null && (
-            <div className="modal-overlay" onClick={closeDetails}>
-              <div
-                className="modal-content notification-details-modal"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <div className="modal-header">
-                  <h3>Message & delivery details</h3>
-                  <button
-                    type="button"
-                    className="modal-close"
-                    onClick={closeDetails}
-                    aria-label="Close"
-                  >
-                    &times;
-                  </button>
-                </div>
-                <div className="notification-details-body">
-                  <pre>{detailsText}</pre>
-                </div>
+            <Modal
+              title="Message & delivery details"
+              icon={<FaInfoCircle />}
+              tone="info"
+              width={720}
+              className="notification-details-modal"
+              onClose={closeDetails}
+              footer={
+                <button type="button" className="btn secondary" onClick={closeDetails}>
+                  Close
+                </button>
+              }
+            >
+              <div className="notification-details-body">
+                <pre>{detailsText}</pre>
               </div>
-            </div>
+            </Modal>
           )}
         </div>
       </SectionErrorBoundary>

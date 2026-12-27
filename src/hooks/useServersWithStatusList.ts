@@ -29,6 +29,7 @@ import type {
 } from "../api/orvalModelShim";
 import type { VpnServerGroupsDtoVpnServerGroupDto } from "../api/orval/model/vpnServerGroupsDtoVpnServerGroupDto";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
 type GetAllWithStatusData = Awaited<ReturnType<typeof getApiV3OpenVpnServersGetAllWithStatus>>;
 
 export type OrvalServerItem = VpnServerWithStatusV2Dto;
@@ -149,6 +150,7 @@ export type UseServersWithStatusListResult = {
 };
 
 export function useServersWithStatusList(): UseServersWithStatusListResult {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const canManage = isAdmin(getCurrentUser());
   const fetchIncludeDeleted = canManage;
@@ -312,7 +314,7 @@ export function useServersWithStatusList(): UseServersWithStatusListResult {
   };
 
   const handleDelete = async (id: number) => {
-    if (!window.confirm("Are you sure you want to delete this server?")) return;
+    if (!(await confirm({ message: "Are you sure you want to delete this server?", tone: "danger", title: "Delete", confirmLabel: "Delete" }))) return;
 
     try {
       await deleteApiOpenVpnServersDeleteVpnServerId(id);
