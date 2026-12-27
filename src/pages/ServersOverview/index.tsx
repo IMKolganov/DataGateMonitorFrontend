@@ -75,7 +75,7 @@ import { UserOpenVpnEventsSection } from "../../components/openvpn/UserOpenVpnEv
 import { UserClientAppVersionsSection } from "../../components/openvpn/UserClientAppVersionsSection";
 import { TopVisitedDomainsSection } from "../../components/pihole/TopVisitedDomainsSection";
 import { serverPiHoleEnabled, shouldShowUserDnsQueries } from "../../utils/pihole/serverPiHoleEnabled";
-import { isOpenVpnStack } from "../../constants/vpnServerType";
+import { isOpenVpnStack, VpnServerType } from "../../constants/vpnServerType";
 
 
 
@@ -618,10 +618,17 @@ export default function ServersOverview() {
 
   const globalFlowEligibleServers = useMemo(() => {
     const candidates = allServersList
-      .filter((s) => s.serverType === OPENVPN_SERVER_TYPE && !s.isDeleted && !s.isDisabled)
+      .filter(
+        (s) =>
+          (s.serverType === OPENVPN_SERVER_TYPE || s.serverType === VpnServerType.Xray) &&
+          !s.isDeleted &&
+          !s.isDisabled
+      )
       .filter(withLatLng);
 
     return candidates.filter((server) => {
+      // The version below is the OpenVPN one; the backend gates Xray nodes itself.
+      if (server.serverType === VpnServerType.Xray) return true;
       const statusRow = statusByServerId.get(server.id);
       // Status/version can be missing; in that case keep server eligible.
       const versionRaw = statusRow?.vpnServerStatusLogResponse?.version;
