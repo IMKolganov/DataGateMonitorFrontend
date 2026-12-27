@@ -25,8 +25,10 @@ import type {
 
 import type {
   ApiMobileResponsesInstallationIdResponse,
+  ApiMobileResponsesPutInstalledAppsResponse,
   ApiSystemString,
-  MobileRequestsInstallationIdRequest
+  MobileRequestsInstallationIdRequest,
+  MobileRequestsPutInstalledAppsRequest
 } from '../model';
 
 import { ogmMutator } from '../../mutator';
@@ -111,6 +113,67 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getPostApiMobileAddAndroidInstallationIdMutationOptions(options), queryClient);
+    }
+    export const putApiMobileInstalledApps = (
+    mobileRequestsPutInstalledAppsRequest?: MobileRequestsPutInstalledAppsRequest,
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiMobileResponsesPutInstalledAppsResponse>(
+      {url: `/api/mobile/installed-apps`, method: 'PUT',
+      headers: {'Content-Type': 'application/json-patch+json', },
+      data: mobileRequestsPutInstalledAppsRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getPutApiMobileInstalledAppsMutationKey = () => ['putApiMobileInstalledApps'] as const;
+
+export const getPutApiMobileInstalledAppsMutationOptions = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiMobileInstalledApps>>, TError,PutApiMobileInstalledAppsMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+): UseMutationOptions<Awaited<ReturnType<typeof putApiMobileInstalledApps>>, TError,PutApiMobileInstalledAppsMutationVariables, TContext> => {
+
+const mutationKey = getPutApiMobileInstalledAppsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof putApiMobileInstalledApps>>, PutApiMobileInstalledAppsMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  putApiMobileInstalledApps(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PutApiMobileInstalledAppsMutationResult = NonNullable<Awaited<ReturnType<typeof putApiMobileInstalledApps>>>
+    export type PutApiMobileInstalledAppsMutationBody = MobileRequestsPutInstalledAppsRequest | undefined
+    export type PutApiMobileInstalledAppsMutationError = unknown
+    export type PutApiMobileInstalledAppsMutationVariables = {data?: MobileRequestsPutInstalledAppsRequest}
+
+    export const usePutApiMobileInstalledApps = <TError = unknown,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof putApiMobileInstalledApps>>, TError,PutApiMobileInstalledAppsMutationVariables, TContext>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof putApiMobileInstalledApps>>,
+        TError,
+        PutApiMobileInstalledAppsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPutApiMobileInstalledAppsMutationOptions(options), queryClient);
     }
     export const getApiMobileHealthcheck = (
 

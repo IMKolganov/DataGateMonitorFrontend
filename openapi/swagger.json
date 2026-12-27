@@ -383,6 +383,136 @@
         }
       }
     },
+    "/api/announcements": {
+      "get": {
+        "tags": [
+          "Announcements"
+        ],
+        "parameters": [
+          {
+            "name": "Limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Announcements.Responses.GetAnnouncementsResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Announcements.Responses.GetAnnouncementsResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Announcements.Responses.GetAnnouncementsResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Announcements"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Announcements.Requests.CreateAnnouncementRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Announcements.Requests.CreateAnnouncementRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Announcements.Requests.CreateAnnouncementRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Announcements.Requests.CreateAnnouncementRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Announcements.Responses.Dto.AnnouncementDto"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Announcements.Responses.Dto.AnnouncementDto"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Announcements.Responses.Dto.AnnouncementDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/announcements/{id}": {
+      "delete": {
+        "tags": [
+          "Announcements"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.System.Boolean"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.System.Boolean"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.System.Boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/applications/register": {
       "post": {
         "tags": [
@@ -3778,6 +3908,59 @@
         }
       }
     },
+    "/api/mobile/installed-apps": {
+      "put": {
+        "tags": [
+          "Mobile"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mobile.Requests.PutInstalledAppsRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mobile.Requests.PutInstalledAppsRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mobile.Requests.PutInstalledAppsRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/Mobile.Requests.PutInstalledAppsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Mobile.Responses.PutInstalledAppsResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Mobile.Responses.PutInstalledAppsResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.Mobile.Responses.PutInstalledAppsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/mobile/healthcheck": {
       "get": {
         "tags": [
@@ -4737,6 +4920,59 @@
       }
     },
     "/api/open-vpn-files/revoke-file": {
+      "post": {
+        "tags": [
+          "OpenVpnFiles"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenVpnFiles.Requests.RevokeFileRequest"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenVpnFiles.Requests.RevokeFileRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenVpnFiles.Requests.RevokeFileRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenVpnFiles.Requests.RevokeFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.OpenVpnFiles.Responses.OvpnFileResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.OpenVpnFiles.Responses.OvpnFileResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Api.OpenVpnFiles.Responses.OvpnFileResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/open-vpn-files/revoke-file-force": {
       "post": {
         "tags": [
           "OpenVpnFiles"
@@ -17091,6 +17327,87 @@
   },
   "components": {
     "schemas": {
+      "Announcements.Requests.CreateAnnouncementRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Announcements.Responses.Dto.AnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Announcements.Responses.GetAnnouncementsResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Announcements.Responses.Dto.AnnouncementDto"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Api.Announcements.Responses.Dto.AnnouncementDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/Announcements.Responses.Dto.AnnouncementDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Api.Announcements.Responses.GetAnnouncementsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/Announcements.Responses.GetAnnouncementsResponse"
+          }
+        },
+        "additionalProperties": false
+      },
       "Api.Applications.Responses.ApplicationsResponse": {
         "type": "object",
         "properties": {
@@ -17871,6 +18188,22 @@
           },
           "data": {
             "$ref": "#/components/schemas/Mobile.Responses.InstallationIdResponse"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Api.Mobile.Responses.PutInstalledAppsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/Mobile.Responses.PutInstalledAppsResponse"
           }
         },
         "additionalProperties": false
@@ -22704,11 +23037,77 @@
         },
         "additionalProperties": false
       },
+      "Mobile.Requests.InstalledAppItem": {
+        "required": [
+          "packageName"
+        ],
+        "type": "object",
+        "properties": {
+          "packageName": {
+            "maxLength": 255,
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "maxLength": 256,
+            "type": "string",
+            "nullable": true
+          },
+          "isSystemApp": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Mobile.Requests.PutInstalledAppsRequest": {
+        "required": [
+          "apps",
+          "installationId"
+        ],
+        "type": "object",
+        "properties": {
+          "installationId": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "apps": {
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mobile.Requests.InstalledAppItem"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
       "Mobile.Responses.InstallationIdResponse": {
         "type": "object",
         "properties": {
           "application": {
             "$ref": "#/components/schemas/Mobile.Dto.DeviceDto"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Mobile.Responses.PutInstalledAppsResponse": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "added": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updated": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "removed": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -28310,6 +28709,9 @@
   "tags": [
     {
       "name": "AdminEmailBroadcast"
+    },
+    {
+      "name": "Announcements"
     },
     {
       "name": "Applications"

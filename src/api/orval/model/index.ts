@@ -5,6 +5,11 @@
  * OpenAPI spec version: v1
  */
 
+export * from './announcementsRequestsCreateAnnouncementRequest';
+export * from './announcementsResponsesDtoAnnouncementDto';
+export * from './announcementsResponsesGetAnnouncementsResponse';
+export * from './apiAnnouncementsResponsesDtoAnnouncementDto';
+export * from './apiAnnouncementsResponsesGetAnnouncementsResponse';
 export * from './apiApplicationsResponsesApplicationsResponse';
 export * from './apiApplicationsResponsesApplicationsV2Response';
 export * from './apiApplicationsResponsesRegisterApplicationResponse';
@@ -54,6 +59,7 @@ export * from './apiGeoLiteResponsesGetVersionDatabaseResponse';
 export * from './apiLocalIssuanceResponsesLocalIssuanceEventResponse';
 export * from './apiLocalIssuanceResponsesNodeKeyStatusResponse';
 export * from './apiMobileResponsesInstallationIdResponse';
+export * from './apiMobileResponsesPutInstalledAppsResponse';
 export * from './apiNotificationsResponsesGetNotificationsResponse';
 export * from './apiNotificationsResponsesUnreadCountResponse';
 export * from './apiOpenVpnFilesResponsesDownloadFileResponse';
@@ -286,6 +292,7 @@ export * from './geoLiteResponsesGetGeoInfoResponse';
 export * from './geoLiteResponsesGetVersionDatabaseResponse';
 export * from './getApiAdminEmailBroadcastHistoryParams';
 export * from './getApiAdminTvLoginSessionsParams';
+export * from './getApiAnnouncementsParams';
 export * from './getApiApplicationsGetAllParams';
 export * from './getApiCertExpiryRunsParams';
 export * from './getApiFreeTierEnforcementDisconnectLogParams';
@@ -355,7 +362,10 @@ export * from './microsoftAspNetCoreMvcProblemDetails';
 export * from './mobileCrashIngestDtoRecentCrashReportDto';
 export * from './mobileDtoDeviceDto';
 export * from './mobileRequestsInstallationIdRequest';
+export * from './mobileRequestsInstalledAppItem';
+export * from './mobileRequestsPutInstalledAppsRequest';
 export * from './mobileResponsesInstallationIdResponse';
+export * from './mobileResponsesPutInstalledAppsResponse';
 export * from './notificationsRequestsNotifyAdminsRequest';
 export * from './notificationsResponsesGetNotificationsResponse';
 export * from './notificationsResponsesNotificationDeliveryDto';

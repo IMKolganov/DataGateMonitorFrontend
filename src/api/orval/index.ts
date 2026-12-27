@@ -1,4 +1,5 @@
 export * from './admin-email-broadcast/admin-email-broadcast';
+export * from './announcements/announcements';
 export * from './applications/applications';
 export * from './applications-v2/applications-v2';
 export * from './auth/auth';
