@@ -14,6 +14,11 @@
   min-width: 0;
 }
 
+.servers-grid-groups__break {
+  flex-basis: 100%;
+  height: 0;
+}
+
 .servers-grid-group {
   display: flex;
   flex-direction: column;
@@ -36,7 +41,9 @@
 .servers-grid > .server-item {
   margin: 0;
   box-sizing: border-box;
-  flex: 0 1 300px;
+  /* A real width (not just flex-basis), so a group sizes to its cards placed side by side. */
+  width: 300px;
+  flex: 0 1 auto;
   min-width: min(100%, 260px);
 }
 
@@ -78,6 +85,10 @@
     align-items: stretch;
   }
 
+  .servers-grid-groups__break {
+    display: none;
+  }
+
   .servers-grid {
     flex-direction: column;
     flex-wrap: nowrap;
@@ -85,6 +96,7 @@
   }
 
   .servers-grid > .server-item {
+    width: auto;
     flex: 0 0 auto;
     min-width: 0;
   }

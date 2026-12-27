@@ -173,6 +173,9 @@ const ServersGrid: React.FC = () => {
     }
   };
 
+  // Sections arrive with empty ones last; they start on their own row below the rest.
+  const firstEmptyIndex = sections.findIndex((s) => s.servers.length === 0);
+
   const renderTile = (server: MappedServer) => {
     const deleted = isVpnServerDeleted(server.raw);
     return (
@@ -382,7 +385,7 @@ const ServersGrid: React.FC = () => {
         </p>
       ) : (
         <div className="servers-grid-groups">
-          {sections.map((section) => {
+          {sections.map((section, index) => {
             const key = String(section.key);
             const collapsed = Boolean(collapsedMap[key]);
             const isNamed = typeof section.key === "number";
@@ -390,44 +393,49 @@ const ServersGrid: React.FC = () => {
             const connectedCount = sumConnectedClients(section.servers);
 
             return (
-              <section key={key} className="servers-grid-group">
-                <ServerGroupHeader
-                  name={section.name}
-                  count={section.servers.length}
-                  connectedCount={connectedCount}
-                  collapsed={collapsed}
-                  canManage={canManage && isNamed && !isDeletedSection}
-                  renaming={renamingKey === key}
-                  onToggleCollapse={() => toggleCollapse(key)}
-                  onStartRename={isNamed ? () => setRenamingKey(key) : undefined}
-                  onCommitRename={
-                    isNamed
-                      ? (name) => void commitRenameGroup(section.key as number, name)
-                      : undefined
-                  }
-                  onCancelRename={() => setRenamingKey(null)}
-                  onAddServers={
-                    isNamed ? () => setAddServersGroupId(section.key as number) : undefined
-                  }
-                  onDelete={
-                    isNamed
-                      ? () => void deleteGroup(section.key as number, section.name)
-                      : undefined
-                  }
-                />
-                {!collapsed &&
-                  (section.servers.length > 0 ? (
-                    <ul className="servers-grid list">{section.servers.map(renderTile)}</ul>
-                  ) : (
-                    <p className="servers-grid-empty servers-grid-empty--group">
-                      {searchQuery.trim()
-                        ? "No servers match this search."
-                        : section.key === UNGROUPED_GROUP_ID
-                          ? "No ungrouped servers."
-                          : "No servers in this group."}
-                    </p>
-                  ))}
-              </section>
+              <React.Fragment key={key}>
+                {index === firstEmptyIndex && index > 0 && (
+                  <div className="servers-grid-groups__break" aria-hidden="true" />
+                )}
+                <section className="servers-grid-group">
+                  <ServerGroupHeader
+                    name={section.name}
+                    count={section.servers.length}
+                    connectedCount={connectedCount}
+                    collapsed={collapsed}
+                    canManage={canManage && isNamed && !isDeletedSection}
+                    renaming={renamingKey === key}
+                    onToggleCollapse={() => toggleCollapse(key)}
+                    onStartRename={isNamed ? () => setRenamingKey(key) : undefined}
+                    onCommitRename={
+                      isNamed
+                        ? (name) => void commitRenameGroup(section.key as number, name)
+                        : undefined
+                    }
+                    onCancelRename={() => setRenamingKey(null)}
+                    onAddServers={
+                      isNamed ? () => setAddServersGroupId(section.key as number) : undefined
+                    }
+                    onDelete={
+                      isNamed
+                        ? () => void deleteGroup(section.key as number, section.name)
+                        : undefined
+                    }
+                  />
+                  {!collapsed &&
+                    (section.servers.length > 0 ? (
+                      <ul className="servers-grid list">{section.servers.map(renderTile)}</ul>
+                    ) : (
+                      <p className="servers-grid-empty servers-grid-empty--group">
+                        {searchQuery.trim()
+                          ? "No servers match this search."
+                          : section.key === UNGROUPED_GROUP_ID
+                            ? "No ungrouped servers."
+                            : "No servers in this group."}
+                      </p>
+                    ))}
+                </section>
+              </React.Fragment>
             );
           })}
         </div>
