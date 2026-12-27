@@ -66,6 +66,7 @@ const UserQuotasPage = lazy(() => import("./pages/UsersSettings/UserQuotasPage")
 const UserDetailPage = lazy(() => import("./pages/UsersSettings/UserDetailPage"));
 const CertExpirySettings = lazy(() => import("./pages/CertExpirySettings"));
 const CertExpiryRunDetailPage = lazy(() => import("./pages/CertExpiryRunDetailPage"));
+const AnnouncementsSettings = lazy(() => import("./pages/AnnouncementsSettings"));
 const EmailBroadcastSettings = lazy(() => import("./pages/EmailBroadcastSettings"));
 const AdminPasswordRecoverySettings = lazy(() => import("./pages/AdminPasswordRecoverySettings"));
 const AdminSecuritySettings = lazy(() => import("./pages/AdminSecuritySettings"));
@@ -226,6 +227,7 @@ function App() {
                         path="free-tier-enforcement"
                         element={withSuspense(<FreeTierEnforcementSettings />)}
                       />
+                      <Route path="announcements" element={withSuspense(<AnnouncementsSettings />)} />
                       <Route path="email-broadcast" element={withSuspense(<EmailBroadcastSettings />)} />
                       <Route path="android-crashes" element={withSuspense(<AndroidCrashReportsSettings />)} />
                       <Route path="windows-crashes" element={withSuspense(<WindowsCrashReportsSettings />)} />
