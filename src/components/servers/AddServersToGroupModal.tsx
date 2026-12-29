@@ -1,4 +1,5 @@
 import { FaServer } from "react-icons/fa";
+import { Modal } from "../ui/Modal";
 import "../../css/Settings.css";
 
 export type AddableServerRow = {
@@ -24,20 +25,19 @@ export function AddServersToGroupModal({
   onClose,
   onAdd,
 }: Props) {
-  if (!isOpen) return null;
-
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-        <div className="modal-header">
-          <h3 className="settings-card__h3-with-icon">
-            <FaServer className="icon" aria-hidden />
-            <span>Add servers to {groupName}</span>
-          </h3>
-          <button type="button" className="modal-close" onClick={onClose} aria-label="Close">
-            &times;
-          </button>
-        </div>
+    <Modal
+      open={isOpen}
+      title={`Add servers to ${groupName}`}
+      icon={<FaServer />}
+      flush
+      onClose={onClose}
+      footer={
+        <button type="button" className="btn secondary" onClick={onClose}>
+          Close
+        </button>
+      }
+    >
         <div className="add-servers-modal-body">
           {servers.length === 0 ? (
             <p className="settings-item-description">All servers are already in this group.</p>
@@ -62,7 +62,6 @@ export function AddServersToGroupModal({
             </ul>
           )}
         </div>
-      </div>
-    </div>
+    </Modal>
   );
 }

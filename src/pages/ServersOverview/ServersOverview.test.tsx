@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen } from "@testing-library/react";
 import { renderWithProviders } from "../../test/renderWithProviders";
+import { VpnServerType } from "../../constants/vpnServerType";
 
 vi.mock("react-toastify", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
 
@@ -12,9 +13,12 @@ vi.mock("../../utils/auth/canViewUserStatisticsScope", () => ({
   canViewUserStatisticsScope: () => true,
 }));
 
-vi.mock("../../hooks/useProxyTrafficFlow", () => ({
-  useProxyTrafficFlowMany: () => ({ flows: [], connected: false }),
-}));
+const catalog = vi.hoisted(() => ({ servers: [] as object[] }));
+const useProxyTrafficFlowMany = vi.hoisted(() =>
+  vi.fn((..._args: [boolean, number[]]) => ({ flows: [], connected: false })),
+);
+
+vi.mock("../../hooks/useProxyTrafficFlow", () => ({ useProxyTrafficFlowMany }));
 
 vi.mock("../../components/DateRangeFilter", () => ({
   default: () => <div data-testid="date-range" />,
@@ -43,7 +47,8 @@ vi.mock("../../hooks/useCurrentUserConnectedServerIds", () => ({
 }));
 
 vi.mock("../../api/orval/vpn-server-clients/vpn-server-clients", () => ({
-  getApiOpenVpnClientsGetAllConnected: vi.fn(),
+  getApiOpenVpnClientsGetAllConnected: vi.fn(async () => ({ vpnClients: [] })),
+  getGetApiOpenVpnClientsGetAllConnectedQueryKey: (params: object) => ["connected", params],
   useGetApiOpenVpnClientsGetAllConnected: () => ({ data: { clients: [] }, isLoading: false }),
   useGetApiOpenVpnClientsOverviewPoints: () => ({ data: { points: [] }, isLoading: false, error: null }),
   useGetApiOpenVpnClientsOverviewSeries: () => ({
@@ -81,7 +86,7 @@ vi.mock("../../api/orval/vpn-servers/vpn-servers", () => ({
 }));
 
 vi.mock("../../api/orval/vpn-servers-v3/vpn-servers-v3", () => ({
-  useGetApiV3OpenVpnServersGetAll: () => ({ data: { servers: [] }, isLoading: false }),
+  useGetApiV3OpenVpnServersGetAll: () => ({ data: { vpnServers: catalog.servers }, isLoading: false }),
   useGetApiV3OpenVpnServersGetAllWithStatus: () => ({ data: { servers: [] }, isLoading: false }),
 }));
 
@@ -98,6 +103,7 @@ describe("ServersOverview", () => {
     } catch {
       // ignore
     }
+    catalog.servers = [];
   });
 
   it("renders aggregate overview heading, filter, stats, and section tabs", async () => {
@@ -124,5 +130,19 @@ describe("ServersOverview", () => {
     await user.click(screen.getByRole("tab", { name: /Map/i }));
     expect(screen.getByRole("tab", { name: /Map/i })).toHaveClass("active-tab");
     expect(screen.getByTestId("geo-map")).toBeInTheDocument();
+  });
+
+  it("listens to live traffic of both OpenVPN and Xray servers on the map", () => {
+    const at = { latitude: 60, longitude: 25 };
+    catalog.servers = [
+      { id: 1, serverType: VpnServerType.OpenVpn, ...at },
+      { id: 2, serverType: VpnServerType.Xray, ...at },
+      { id: 3, serverType: VpnServerType.Xray, isDisabled: true, ...at },
+      { id: 4, serverType: VpnServerType.Xray },
+    ];
+
+    renderWithProviders(<ServersOverview />, { route: "/overview" });
+
+    expect(useProxyTrafficFlowMany).toHaveBeenLastCalledWith(true, [1, 2]);
   });
 });

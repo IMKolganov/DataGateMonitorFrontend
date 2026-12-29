@@ -150,6 +150,16 @@ export function buildServerGroupSections<T extends GroupableServer>(
   return sections;
 }
 
+/** Display order: sections without servers go to the bottom; relative order is kept. */
+export function emptySectionsLast<T extends GroupableServer>(
+  sections: ServerGroupSection<T>[],
+): ServerGroupSection<T>[] {
+  return [
+    ...sections.filter((s) => s.servers.length > 0),
+    ...sections.filter((s) => s.servers.length === 0),
+  ];
+}
+
 export function readGroupsPayload(data: unknown): VpnServerGroupsDtoVpnServerGroupDto[] {
   if (!data || typeof data !== "object") return [];
   const raw = data as Record<string, unknown>;

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildServerGroupSections,
   currentGroupAssignKey,
+  emptySectionsLast,
   nextMemberIdsForAssign,
   parseGroupAssignTarget,
   shouldPersistGroupAssign,
@@ -46,6 +47,23 @@ describe("buildServerGroupSections", () => {
       [{ id: 10, name: "EU", sortOrder: 0, serverIds: [1] }],
     );
     expect(sections.map((s) => s.key)).toEqual([10]);
+  });
+});
+
+describe("emptySectionsLast", () => {
+  it("moves empty groups to the bottom and keeps relative order", () => {
+    const sections = buildServerGroupSections(
+      [
+        { id: 1, groupId: 20 },
+        { id: 2, groupId: null },
+      ],
+      [
+        { id: 10, name: "Empty A", sortOrder: 0, serverIds: [] },
+        { id: 20, name: "EU", sortOrder: 1, serverIds: [1] },
+        { id: 30, name: "Empty B", sortOrder: 2, serverIds: [] },
+      ],
+    );
+    expect(emptySectionsLast(sections).map((s) => s.key)).toEqual([20, UNGROUPED_GROUP_ID, 10, 30]);
   });
 });
 

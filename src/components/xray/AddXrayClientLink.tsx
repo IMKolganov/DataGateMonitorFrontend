@@ -7,6 +7,7 @@ import { useMutation } from "@tanstack/react-query";
 import { postApiV2XrayClientLinks } from "../../api/orval/xray-client-links-v2/xray-client-links-v2";
 import type { XrayClientLinksRequestsAddXrayClientLinkRequest as AddXrayClientLinkRequest } from "../../api/orvalModelShim";
 import axios from "axios";
+import { IssueForUserSelect } from "../ui/IssueForUserSelect";
 import { axiosResponseDataMessage, axiosResponseDetail, errorMessage } from "../../utils/errorMessage";
 
 interface Props {
@@ -28,7 +29,7 @@ const AddXrayClientLink: React.FC<Props> = ({ vpnServerId, onSuccess }) => {
   const validate = useCallback((): string | null => {
     if (!vpnServerId) return "VPN Server ID is missing.";
     if (!newCommonName.trim()) return "Please enter a Common Name.";
-    if (!newExternalId.trim()) return "Please enter an External ID.";
+    if (!newExternalId.trim()) return "Please select the user the link is issued for.";
     return null;
   }, [vpnServerId, newCommonName, newExternalId]);
 
@@ -92,19 +93,13 @@ const AddXrayClientLink: React.FC<Props> = ({ vpnServerId, onSuccess }) => {
         aria-label="Common Name"
         disabled={isPending}
       />
-      <input
-        id="xray-add-external-id"
-        name="xrayExternalId"
-        type="text"
-        placeholder="Enter External ID"
+      <IssueForUserSelect
+        idPrefix="xray-add"
         value={newExternalId}
-        onChange={(e) => {
-          setNewExternalId(e.target.value);
+        onChange={(v) => {
+          setNewExternalId(v);
           setMessage(null);
         }}
-        onKeyDown={onKeyDown}
-        className="input"
-        aria-label="External ID"
         disabled={isPending}
       />
 

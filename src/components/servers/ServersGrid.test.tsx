@@ -133,6 +133,30 @@ describe("ServersGrid", () => {
     expect(document.querySelector(".servers-grid-groups")).toBeTruthy();
   });
 
+  it("opens matches temporarily and restores collapsed groups on clear", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<ServersGrid />, { route: "/servers" });
+    await screen.findByTestId("server-item-1");
+    await user.click(screen.getByRole("button", { name: "Collapse all groups" }));
+    expect(screen.queryByTestId("server-item-1")).toBeNull();
+    const search = screen.getByRole("searchbox");
+    await user.type(search, "Alpha");
+    expect(screen.getByTestId("server-item-1")).toBeInTheDocument();
+    expect(screen.getByText("Search includes deleted")).toBeDisabled();
+    await user.clear(search);
+    expect(screen.queryByTestId("server-item-1")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Expand all groups" }));
+  });
+
+  it("offers a retry instead of an empty list after a load error", async () => {
+    vi.mocked(getApiV3OpenVpnServersGetAllWithStatus).mockRejectedValueOnce(new Error("offline"));
+    renderWithProviders(<ServersGrid />, { route: "/servers" });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not load servers");
+    expect(screen.queryByText("No servers available.")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByTestId("server-item-1")).toBeInTheDocument();
+  });
+
   it("shows deleted servers after toggle", async () => {
     const user = userEvent.setup();
     renderWithProviders(<ServersGrid />, { route: "/servers" });

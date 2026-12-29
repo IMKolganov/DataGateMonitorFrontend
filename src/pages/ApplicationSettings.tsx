@@ -1,6 +1,7 @@
 // src/pages/ApplicationSettings.tsx
 import { useEffect, useMemo, useState } from "react";
-import { FaCopy, FaLaptopCode, FaPlus, FaSync, FaTerminal } from "react-icons/fa";
+import { FaCopy, FaKey, FaLaptopCode, FaPlus, FaSync, FaTerminal } from "react-icons/fa";
+import { Modal } from "../components/ui/Modal";
 import "../css/ApplicationSettings.css";
 import "../css/Settings.css";
 import ApplicationTable from "../components/settings/ApplicationTable.tsx";
@@ -262,17 +263,18 @@ export function ApplicationSettings() {
       </pre>
 
       {createdClient && (
-        <div className="modal-overlay">
-          <div
-            className="modal-content api-client-created-modal"
-            role="dialog"
-            aria-labelledby="api-client-created-title"
-            aria-modal="true"
-          >
-            <div className="modal-header">
-              <h3 id="api-client-created-title">API client created</h3>
-            </div>
-            <div className="modal-body">
+        <Modal
+          title="API client created"
+          icon={<FaKey />}
+          tone="success"
+          className="api-client-created-modal"
+          dismissible={false}
+          footer={
+            <button type="button" className="btn primary" onClick={() => setCreatedClient(null)}>
+              I saved the secret
+            </button>
+          }
+        >
               <p className="api-client-created-modal__intro">
                 Copy the credentials for <strong>{createdClient.name}</strong> now. The secret will not
                 be shown again. Confirm only after you have saved them.
@@ -311,14 +313,7 @@ export function ApplicationSettings() {
                   )}
                 </div>
               </div>
-            </div>
-            <div className="modal-actions">
-              <button type="button" className="btn primary" onClick={() => setCreatedClient(null)}>
-                I saved the secret
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
     </div>
   );

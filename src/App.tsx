@@ -9,6 +9,7 @@ import {
   useLocation,
 } from "react-router-dom";
 import { ToastContainer } from "react-toastify";
+import { useTheme } from "./contexts/useTheme";
 import { Header } from "./components/ui/Header.tsx";
 import Footer from "./components/ui/Footer.tsx";
 import "react-toastify/dist/ReactToastify.css";
@@ -56,6 +57,9 @@ const GeneralSettings = lazy(() => import("./pages/GeneralSettings"));
 const GeoLiteDbSettings = lazy(() => import("./pages/GeoLiteDbSettings"));
 const NotificationVpnProfileSettings = lazy(() => import("./pages/NotificationVpnProfileSettings"));
 const AndroidCrashReportsSettings = lazy(() => import("./pages/AndroidCrashReportsSettings"));
+const AndroidSettings = lazy(() => import("./pages/AndroidSettings"));
+const AndroidInstalledApps = lazy(() => import("./pages/AndroidInstalledApps"));
+const AndroidBypassApps = lazy(() => import("./pages/AndroidBypassApps"));
 const WindowsCrashReportsSettings = lazy(() => import("./pages/WindowsCrashReportsSettings"));
 const PerformanceSettings = lazy(() => import("./pages/PerformanceSettings"));
 const TelegramBotSettings = lazy(() => import("./pages/TelegramBotSettings"));
@@ -66,6 +70,7 @@ const UserQuotasPage = lazy(() => import("./pages/UsersSettings/UserQuotasPage")
 const UserDetailPage = lazy(() => import("./pages/UsersSettings/UserDetailPage"));
 const CertExpirySettings = lazy(() => import("./pages/CertExpirySettings"));
 const CertExpiryRunDetailPage = lazy(() => import("./pages/CertExpiryRunDetailPage"));
+const AnnouncementsSettings = lazy(() => import("./pages/AnnouncementsSettings"));
 const EmailBroadcastSettings = lazy(() => import("./pages/EmailBroadcastSettings"));
 const AdminPasswordRecoverySettings = lazy(() => import("./pages/AdminPasswordRecoverySettings"));
 const AdminSecuritySettings = lazy(() => import("./pages/AdminSecuritySettings"));
@@ -114,12 +119,13 @@ const Layout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 };
 
 function App() {
+  const { newYear } = useTheme();
   // Restore JWT expiry timer after full page load so idle refresh runs even if the tab was closed overnight.
   // If the access JWT is already expired, scheduleAutoLogout triggers refresh immediately (same as after 401).
   useEffect(() => restoreAuthSessionOnStartup(), []);
 
   return (
-    <div className="app-container">
+    <div className="app-container" data-new-year={newYear || undefined}>
       <Router>
         <CookieConsentProvider>
         <AdminIdleWarningModal />
@@ -226,8 +232,15 @@ function App() {
                         path="free-tier-enforcement"
                         element={withSuspense(<FreeTierEnforcementSettings />)}
                       />
+                      <Route path="announcements" element={withSuspense(<AnnouncementsSettings />)} />
                       <Route path="email-broadcast" element={withSuspense(<EmailBroadcastSettings />)} />
-                      <Route path="android-crashes" element={withSuspense(<AndroidCrashReportsSettings />)} />
+                      <Route path="android" element={withSuspense(<AndroidSettings />)}>
+                        <Route index element={<Navigate to="crashes" replace />} />
+                        <Route path="crashes" element={withSuspense(<AndroidCrashReportsSettings />)} />
+                        <Route path="apps" element={withSuspense(<AndroidInstalledApps />)} />
+                        <Route path="bypass" element={withSuspense(<AndroidBypassApps />)} />
+                      </Route>
+                      <Route path="android-crashes" element={<Navigate to="../android/crashes" replace />} />
                       <Route path="windows-crashes" element={withSuspense(<WindowsCrashReportsSettings />)} />
                       <Route path="performance" element={withSuspense(<PerformanceSettings />)} />
                       <Route path="admin-password" element={withSuspense(<AdminPasswordRecoverySettings />)} />

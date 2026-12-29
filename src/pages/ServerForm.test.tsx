@@ -1,11 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import { Route, Routes } from "react-router-dom";
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { renderWithProviders } from "../test/renderWithProviders";
 
-vi.mock("react-toastify", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock("react-toastify", () => ({ toast: { warning: vi.fn(), error: vi.fn(), success: vi.fn() } }));
 
-const { editServerPayload } = vi.hoisted(() => ({
+const { editServerPayload, plans, update, saveConfig } = vi.hoisted(() => ({
+  plans: vi.fn(),
+  update: vi.fn(),
+  saveConfig: vi.fn(),
   editServerPayload: {
     vpnServer: {
       id: 7,
@@ -23,7 +26,7 @@ vi.mock("../api/orval/vpn-servers/vpn-servers", () => ({
     isLoading: false,
   }),
   usePostApiOpenVpnServersAdd: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  usePutApiOpenVpnServersUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  usePutApiOpenVpnServersUpdate: () => ({ mutateAsync: update, isPending: false }),
   getApiOpenVpnServersGetVpnServerId: vi.fn(),
   getApiOpenVpnServersGetMicroserviceInfoByUrl: vi.fn(),
   getApiOpenVpnServersPostSetupVpnServerIdStatus: vi.fn(),
@@ -34,7 +37,7 @@ vi.mock("../api/orval/vpn-servers/vpn-servers", () => ({
 
 vi.mock("../api/orval/vpn-server-ovpn-file-config/vpn-server-ovpn-file-config", () => ({
   useGetApiOpenVpnConfigsGetVpnServerId: () => ({ data: undefined, isLoading: false }),
-  usePostApiOpenVpnConfigsAddUpdate: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  usePostApiOpenVpnConfigsAddUpdate: () => ({ mutateAsync: saveConfig, isPending: false }),
 }));
 
 vi.mock("../api/orval/tags/tags", () => ({
@@ -52,10 +55,8 @@ vi.mock("../api/orval/quota-plan/quota-plan", () => ({
 }));
 
 vi.mock("../api/orval/quota-plan-allowed-server/quota-plan-allowed-server", () => ({
-  useGetApiQuotaPlanAllowedServersGetByVpnServerIdVpnServerId: () => ({
-    data: undefined,
-    isFetched: true,
-  }),
+  useGetApiQuotaPlanAllowedServersGetByVpnServerIdVpnServerId: () =>
+    plans() ?? { data: { items: [] }, isSuccess: true },
   postApiQuotaPlanAllowedServersCreate: vi.fn(),
   deleteApiQuotaPlanAllowedServersDeleteId: vi.fn(),
   getGetApiQuotaPlanAllowedServersGetByVpnServerIdVpnServerIdQueryKey: (id: number) => [
@@ -68,9 +69,52 @@ vi.mock("../api/orval/vpn-servers-v3/vpn-servers-v3", () => ({
   getGetApiV3OpenVpnServersGetAllWithStatusQueryKey: () => ["v3-servers"],
 }));
 
+import { toast } from "react-toastify";
 import ServerForm from "./ServerForm";
 
 describe("ServerForm", () => {
+  const edit = () => renderWithProviders(
+    <Routes><Route path="/servers/edit/:serverId" element={<ServerForm />} /></Routes>,
+    { route: "/servers/edit/7" },
+  );
+
+  it("blocks saving after failed or malformed assignments and allows retry", () => {
+    const refetch = vi.fn();
+    plans.mockReturnValue({ isError: true, isFetched: true, refetch });
+    const view = edit();
+    expect(screen.getByRole("button", { name: /Update Server/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetch).toHaveBeenCalledOnce();
+    view.unmount();
+    plans.mockReturnValue({ isSuccess: true, data: {} });
+    edit();
+    expect(screen.getByRole("button", { name: /Update Server/ })).toBeDisabled();
+    plans.mockReset();
+  });
+
+  it("keeps plan assignments and reports a partial save", async () => {
+    plans.mockReturnValue({ isSuccess: true, data: { data: { items: [{ quotaPlanId: 3 }] } } });
+    saveConfig.mockRejectedValueOnce(new Error("offline"));
+    const { container } = edit();
+    expect(container.querySelector('[name="isOnline"]')).toBeNull();
+    fireEvent.change(container.querySelector('[name="vpnServerIp"]')!, { target: { value: "192.0.2.1" } });
+    fireEvent.click(screen.getByRole("button", { name: /Update Server/ }));
+    await vi.waitFor(() => expect(toast.warning).toHaveBeenCalledWith(expect.stringContaining("OpenVPN export config")));
+    expect(update).toHaveBeenCalledWith({ data: expect.objectContaining({ quotaPlanIds: [3] }) });
+    expect(toast.success).not.toHaveBeenCalled();
+    plans.mockReset();
+  });
+
+  it("keeps edits when discarding changes is cancelled", () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    edit();
+    fireEvent.change(screen.getByDisplayValue("Existing-7"), { target: { value: "Renamed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(confirm).toHaveBeenCalledOnce();
+    expect(screen.getByDisplayValue("Renamed")).toBeInTheDocument();
+    confirm.mockRestore();
+  });
+
   it("mounts Add New Server form without network", () => {
     renderWithProviders(
       <Routes>

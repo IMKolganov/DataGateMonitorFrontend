@@ -31,6 +31,7 @@
   }
 
   .server-item-skeleton .skeleton {
+    max-width: 100%;
     display: block;
     position: relative;
     overflow: hidden;
@@ -39,7 +40,7 @@
     vertical-align: middle;
   }
 
-  .server-item-skeleton .skeleton--w220-h20 { width: 220px; height: 20px; }
+  .server-item-skeleton .skeleton--w220-h20 { width: min(100%, 220px); height: 20px; }
   .server-item-skeleton .skeleton--w70-h22 { width: 70px; height: 22px; }
   .server-item-skeleton .skeleton--w14-h14 { width: 14px; height: 14px; }
   .server-item-skeleton .skeleton--w140-h14 { width: 140px; height: 14px; }
@@ -110,6 +111,32 @@
     min-width: 0;
   }
 
+  .server-item:not(.server-item-skeleton) .server-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+  }
+
+  .server-item .server-badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .server-item .server-badges > * {
+    margin: 0;
+    max-width: 100%;
+  }
+
+  .server-item .server-api-url {
+    text-wrap: balance;
+  }
+
+  .server-item .server-api-port {
+    white-space: nowrap;
+  }
+
   .server-item .server-info {
     display: flex;
     flex: 1;
@@ -118,10 +145,11 @@
   }
 
   .server-item .server-name {
+    line-height: 1.35;
     font-size: var(--font-size-lg);
     font-weight: 600;
     color: var(--text-primary);
-    margin-bottom: 4px;
+    margin-bottom: 0;
     overflow-wrap: anywhere;
   }
 
@@ -141,6 +169,10 @@
 
   .server-item .detail-row {
     display: contents;
+  }
+
+  .server-item .server-details > .error-message {
+    grid-column: 1 / -1;
   }
 
   .server-item .status-indicator {
@@ -329,7 +361,19 @@
     font-weight: 600;
   }
 
+  .server-item-skeleton .server-details {
+    grid-template-columns: 14px minmax(0, 1fr);
+  }
+
+  .server-item-skeleton > .server-item-content > .detail-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
   .server-item-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
     width: 100%;
     display: flex;
     flex-direction: column;
@@ -390,7 +434,8 @@
   .server-deleted-pill,
   .server-update-pill {
     display: inline-block;
-    white-space: nowrap;
+    max-width: calc(100% - 8px);
+    white-space: normal;
     margin-left: 8px;
     font-size: var(--font-size-2xs);
     font-weight: 700;

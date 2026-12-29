@@ -1,3 +1,4 @@
+import { NewYearToggle } from "../ui/NewYearToggle";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -145,6 +146,7 @@ const LoginPage: React.FC = () => {
                     ) : null}
                     <p>© {new Date().getFullYear()} DataGate Monitor v.{appVersion}</p>
                     <GdprFooterLinks />
+                    <NewYearToggle login />
                     <button
                         type="button"
                         className="login-theme-toggle"

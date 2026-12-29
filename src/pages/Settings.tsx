@@ -2,13 +2,14 @@ import { useEffect, useMemo } from "react";
 import { useNavigate, Link, useLocation, Outlet } from "react-router-dom";
 import type { IconType } from "react-icons";
 import {
+  FaAndroid,
   FaArrowLeft,
   FaBell,
-  FaBug,
   FaCertificate,
   FaClipboardList,
   FaCog,
   FaDatabase,
+  FaBullhorn,
   FaEnvelope,
   FaKey,
   FaShieldAlt,
@@ -44,8 +45,9 @@ const ALL_SETTINGS_TABS: SettingsTab[] = [
   { label: "Users", path: "users", Icon: FaUsers, mobilePrefix: "👥" },
   { label: "TV device linking", path: "tv-login", Icon: FaTv, mobilePrefix: "📺" },
   { label: "Free Tier Enforcement", path: "free-tier-enforcement", Icon: FaUserSlash, mobilePrefix: "🚫" },
+  { label: "Announcements", path: "announcements", Icon: FaBullhorn, mobilePrefix: "📢" },
   { label: "Email broadcast", path: "email-broadcast", Icon: FaEnvelope, mobilePrefix: "✉️" },
-  { label: "Android crashes", path: "android-crashes", Icon: FaBug, mobilePrefix: "🐞" },
+  { label: "Android", path: "android", Icon: FaAndroid, mobilePrefix: "🤖" },
   { label: "Windows crashes", path: "windows-crashes", Icon: FaWindows, mobilePrefix: "🪟" },
   { label: "Performance", path: "performance", Icon: FaTachometerAlt, mobilePrefix: "⏱️" },
   { label: "Admin password", path: "admin-password", Icon: FaKey, mobilePrefix: "🔑" },

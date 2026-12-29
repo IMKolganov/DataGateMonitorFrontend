@@ -1,3 +1,4 @@
+import { useServerGroupCollapse } from "../../hooks/useServerGroupCollapse";
 import React, { useMemo, useState } from "react";
 import {
   FaPlus,
@@ -28,12 +29,9 @@ import {
   type MappedServer,
 } from "../../hooks/useServersWithStatusList";
 import {
-  loadCollapsedGroups,
-  saveCollapsedGroups,
   findGroupForServer,
   sumConnectedClients,
   DELETED_GROUP_ID,
-  type CollapsedGroupsMap,
   type GroupAssignTarget,
   UNGROUPED_GROUP_ID,
 } from "../../utils/serverGroups";
@@ -49,7 +47,9 @@ import {
   getGetApiVpnServerGroupsGetAllQueryKey,
 } from "../../api/orval/vpn-server-groups/vpn-server-groups";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 const ServersGrid: React.FC = () => {
+  const confirm = useConfirm();
   const {
     canManage,
     servers,
@@ -57,6 +57,7 @@ const ServersGrid: React.FC = () => {
     visibleServerCount,
     groups,
     loading,
+    loadFailed,
     refreshing,
     searchQuery,
     setSearchQuery,
@@ -81,7 +82,8 @@ const ServersGrid: React.FC = () => {
   const match = location.pathname.match(/\/servers\/(\d+)/);
   const selectedServerId = match ? Number.parseInt(match[1], 10) : null;
 
-  const [collapsedMap, setCollapsedMap] = useState<CollapsedGroupsMap>(() => loadCollapsedGroups());
+  const { collapsedMap, toggleCollapse, expandAllGroups, collapseAllGroups, expandGroup } =
+    useServerGroupCollapse(searchQuery, sections);
   const [creatingGroup, setCreatingGroup] = useState(false);
   const [newGroupName, setNewGroupName] = useState("");
   const [renamingKey, setRenamingKey] = useState<string | null>(null);
@@ -107,36 +109,6 @@ const ServersGrid: React.FC = () => {
       });
   }, [addServersGroupId, addServersGroup?.serverIds, servers, groups]);
 
-  const toggleCollapse = (key: string) => {
-    setCollapsedMap((prev) => {
-      const next = { ...prev, [key]: !prev[key] };
-      saveCollapsedGroups(next);
-      return next;
-    });
-  };
-
-  const expandAllGroups = () => {
-    setCollapsedMap(() => {
-      const next: CollapsedGroupsMap = {};
-      for (const section of sections) {
-        next[String(section.key)] = false;
-      }
-      saveCollapsedGroups(next);
-      return next;
-    });
-  };
-
-  const collapseAllGroups = () => {
-    setCollapsedMap(() => {
-      const next: CollapsedGroupsMap = {};
-      for (const section of sections) {
-        next[String(section.key)] = true;
-      }
-      saveCollapsedGroups(next);
-      return next;
-    });
-  };
-
   const invalidateGroupsAndServers = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: getGetApiVpnServerGroupsGetAllQueryKey() }),
@@ -156,11 +128,7 @@ const ServersGrid: React.FC = () => {
       setCreatingGroup(false);
       setNewGroupName("");
       if (typeof id === "number") {
-        setCollapsedMap((prev) => {
-          const next = { ...prev, [String(id)]: false };
-          saveCollapsedGroups(next);
-          return next;
-        });
+        expandGroup(String(id));
       }
     } catch {
       toast.error("Failed to create group");
@@ -179,7 +147,7 @@ const ServersGrid: React.FC = () => {
   };
 
   const deleteGroup = async (id: number, name: string) => {
-    if (!window.confirm(`Delete "${name}"? Servers will become ungrouped.`)) return;
+    if (!(await confirm({ message: `Delete "${name}"? Servers will become ungrouped.`, tone: "danger", title: "Delete", confirmLabel: "Delete" }))) return;
     try {
       await deleteGroupMutation.mutateAsync({ id });
       toast.success("Group deleted");
@@ -204,6 +172,9 @@ const ServersGrid: React.FC = () => {
       toast.error("Failed to update server group");
     }
   };
+
+  // Sections arrive with empty ones last; they start on their own row below the rest.
+  const firstEmptyIndex = sections.findIndex((s) => s.servers.length === 0);
 
   const renderTile = (server: MappedServer) => {
     const deleted = isVpnServerDeleted(server.raw);
@@ -281,11 +252,12 @@ const ServersGrid: React.FC = () => {
                 type="button"
                 className={`btn secondary${showDeleted ? " is-active" : ""}`}
                 onClick={toggleShowDeleted}
+                disabled={Boolean(searchQuery.trim())}
                 aria-pressed={showDeleted}
-                title={showDeleted ? "Hide deleted servers" : "Show deleted servers"}
+                title={searchQuery.trim() ? "Clear search to change visibility" : showDeleted ? "Hide deleted servers" : "Show deleted servers"}
               >
                 <span className="icon">{FaTrash({ className: "icon" })}</span>
-                {showDeleted ? "Hide deleted" : "Show deleted"}
+                {searchQuery.trim() ? "Search includes deleted" : showDeleted ? "Hide deleted" : "Show deleted"}
               </button>
             )}
           </div>
@@ -384,7 +356,15 @@ const ServersGrid: React.FC = () => {
         </div>
       )}
 
-      {loading ? (
+      {loadFailed && (
+        <div role="alert" className="error-message">
+          {servers.length ? "Could not refresh servers. Showing previous data." : "Could not load servers."}{" "}
+          <button type="button" className="btn secondary" disabled={refreshing} onClick={handleRefresh}>
+            Retry
+          </button>
+        </div>
+      )}
+      {loadFailed && !servers.length ? null : loading ? (
         <ul className="servers-grid list">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <li key={i} className="server-item server-item-skeleton">
@@ -405,7 +385,7 @@ const ServersGrid: React.FC = () => {
         </p>
       ) : (
         <div className="servers-grid-groups">
-          {sections.map((section) => {
+          {sections.map((section, index) => {
             const key = String(section.key);
             const collapsed = Boolean(collapsedMap[key]);
             const isNamed = typeof section.key === "number";
@@ -413,44 +393,49 @@ const ServersGrid: React.FC = () => {
             const connectedCount = sumConnectedClients(section.servers);
 
             return (
-              <section key={key} className="servers-grid-group">
-                <ServerGroupHeader
-                  name={section.name}
-                  count={section.servers.length}
-                  connectedCount={connectedCount}
-                  collapsed={collapsed}
-                  canManage={canManage && isNamed && !isDeletedSection}
-                  renaming={renamingKey === key}
-                  onToggleCollapse={() => toggleCollapse(key)}
-                  onStartRename={isNamed ? () => setRenamingKey(key) : undefined}
-                  onCommitRename={
-                    isNamed
-                      ? (name) => void commitRenameGroup(section.key as number, name)
-                      : undefined
-                  }
-                  onCancelRename={() => setRenamingKey(null)}
-                  onAddServers={
-                    isNamed ? () => setAddServersGroupId(section.key as number) : undefined
-                  }
-                  onDelete={
-                    isNamed
-                      ? () => void deleteGroup(section.key as number, section.name)
-                      : undefined
-                  }
-                />
-                {!collapsed &&
-                  (section.servers.length > 0 ? (
-                    <ul className="servers-grid list">{section.servers.map(renderTile)}</ul>
-                  ) : (
-                    <p className="servers-grid-empty servers-grid-empty--group">
-                      {searchQuery.trim()
-                        ? "No servers match this search."
-                        : section.key === UNGROUPED_GROUP_ID
-                          ? "No ungrouped servers."
-                          : "No servers in this group."}
-                    </p>
-                  ))}
-              </section>
+              <React.Fragment key={key}>
+                {index === firstEmptyIndex && index > 0 && (
+                  <div className="servers-grid-groups__break" aria-hidden="true" />
+                )}
+                <section className="servers-grid-group">
+                  <ServerGroupHeader
+                    name={section.name}
+                    count={section.servers.length}
+                    connectedCount={connectedCount}
+                    collapsed={collapsed}
+                    canManage={canManage && isNamed && !isDeletedSection}
+                    renaming={renamingKey === key}
+                    onToggleCollapse={() => toggleCollapse(key)}
+                    onStartRename={isNamed ? () => setRenamingKey(key) : undefined}
+                    onCommitRename={
+                      isNamed
+                        ? (name) => void commitRenameGroup(section.key as number, name)
+                        : undefined
+                    }
+                    onCancelRename={() => setRenamingKey(null)}
+                    onAddServers={
+                      isNamed ? () => setAddServersGroupId(section.key as number) : undefined
+                    }
+                    onDelete={
+                      isNamed
+                        ? () => void deleteGroup(section.key as number, section.name)
+                        : undefined
+                    }
+                  />
+                  {!collapsed &&
+                    (section.servers.length > 0 ? (
+                      <ul className="servers-grid list">{section.servers.map(renderTile)}</ul>
+                    ) : (
+                      <p className="servers-grid-empty servers-grid-empty--group">
+                        {searchQuery.trim()
+                          ? "No servers match this search."
+                          : section.key === UNGROUPED_GROUP_ID
+                            ? "No ungrouped servers."
+                            : "No servers in this group."}
+                      </p>
+                    ))}
+                </section>
+              </React.Fragment>
             );
           })}
         </div>

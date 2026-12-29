@@ -31,6 +31,7 @@ import { useGridFilters } from "../../hooks/useGridFilterStub.ts";
 import "../../css/Settings.css";
 import "../../css/Table.css";
 
+import { useConfirm } from "../../components/ui/ConfirmDialog";
 /** ogmMutator unwraps ApiResponse.data at runtime; Orval types still use the Api* wrapper. */
 function unwrapQuotaPlansV2(raw: unknown): QuotaPlansResponsesQuotaPlansV2Response {
   return (raw ?? {}) as QuotaPlansResponsesQuotaPlansV2Response;
@@ -45,6 +46,7 @@ function formatBytes(n: number | null | undefined): string {
 }
 
 export function QuotaPlansSettings() {
+  const confirm = useConfirm();
   const queryClient = useQueryClient();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<QuotaPlanDto | null>(null);
@@ -154,8 +156,8 @@ export function QuotaPlansSettings() {
     }
   };
 
-  const handleDelete = (id: number) => {
-    if (!window.confirm("Delete this quota plan?")) return;
+  const handleDelete = async (id: number) => {
+    if (!(await confirm({ message: "Delete this quota plan?", tone: "danger", title: "Delete", confirmLabel: "Delete" }))) return;
     deleteMutation.mutate(
       { id },
       {

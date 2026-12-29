@@ -26,6 +26,8 @@ import { useStabilizedRowCount } from "../hooks/useStabilizedRowCount";
 import "../css/Settings.css";
 import "../css/Table.css";
 
+import { useConfirm } from "../components/ui/ConfirmDialog";
+import { Modal } from "../components/ui/Modal";
 /** Default starter HTML for the broadcast editor. */
 const defaultHtml = `<!DOCTYPE html>
 <html lang="en">
@@ -259,6 +261,7 @@ function unwrapTemplateDto(
 }
 
 export default function EmailBroadcastSettings() {
+  const confirm = useConfirm();
   const [subject, setSubject] = useState("");
   const [htmlBody, setHtmlBody] = useState(defaultHtml);
   const [targetUserIdRaw, setTargetUserIdRaw] = useState("");
@@ -420,7 +423,7 @@ export default function EmailBroadcastSettings() {
   };
 
   const removeTemplate = async (id: number, name: string) => {
-    if (!window.confirm(`Delete template "${name}"?`)) return;
+    if (!(await confirm({ message: `Delete template "${name}"?`, tone: "danger", title: "Delete", confirmLabel: "Delete" }))) return;
     try {
       await deleteTplMutation.mutateAsync({ id });
       toast.success("Deleted.");
@@ -566,9 +569,7 @@ export default function EmailBroadcastSettings() {
         ? "all dashboard users with an email address (bulk broadcast)"
         : `only the user with ID ${targetUserId}`;
     if (
-      !window.confirm(
-        `Are you sure?\n\nRecipients: ${recipientScope}.\nSubject: "${subject.trim()}"`,
-      )
+      !(await confirm({ message: `Are you sure?\n\nRecipients: ${recipientScope}.\nSubject: "${subject.trim()}"`, tone: "warning", title: "Send email broadcast", confirmLabel: "Send" }))
     ) {
       return;
     }
@@ -766,19 +767,19 @@ export default function EmailBroadcastSettings() {
       </CustomThemeProvider>
 
       {bodyDialog != null && (
-        <div className="modal-overlay" onClick={() => setBodyDialog(null)}>
-          <div
-            className="modal-content"
-            style={{ maxWidth: 900, width: "100%" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header">
-              <h3>Sent HTML — {bodyDialog.recipientEmail}</h3>
-              <button type="button" className="modal-close" onClick={() => setBodyDialog(null)} aria-label="Close">
-                ×
-              </button>
-            </div>
-            <div style={{ padding: "0 20px 16px" }}>
+        <Modal
+          title={`Sent HTML — ${bodyDialog.recipientEmail}`}
+          icon={<FaEnvelope />}
+          tone="info"
+          width={900}
+          onClose={() => setBodyDialog(null)}
+          footer={
+            <button type="button" className="btn secondary" onClick={() => setBodyDialog(null)}>
+              Close
+            </button>
+          }
+        >
+            <div>
               <p className="settings-item-description" style={{ marginBottom: 12 }}>
                 {bodyDialog.subject}
               </p>
@@ -797,31 +798,18 @@ export default function EmailBroadcastSettings() {
                 />
               </div>
             </div>
-            <div className="modal-actions" style={{ padding: "0 20px 20px" }}>
-              <button type="button" className="btn secondary" onClick={() => setBodyDialog(null)}>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+        </Modal>
       )}
 
       {tplDialogOpen && (
-        <div className="modal-overlay" onClick={() => setTplDialogOpen(false)}>
-          <div
-            className="modal-content quota-plan-modal"
-            style={{ maxWidth: 720, width: "100%" }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="modal-header">
-              <h3 className="settings-card__h3-with-icon">
-                {editingTplId == null ? <FaPlus className="icon" aria-hidden /> : <FaSave className="icon" aria-hidden />}
-                <span>{editingTplId == null ? "New template" : `Edit template #${editingTplId}`}</span>
-              </h3>
-              <button type="button" className="modal-close" onClick={() => setTplDialogOpen(false)} aria-label="Close">
-                ×
-              </button>
-            </div>
+        <Modal
+          title={editingTplId == null ? "New template" : `Edit template #${editingTplId}`}
+          icon={editingTplId == null ? <FaPlus /> : <FaSave />}
+          width={720}
+          flush
+          className="quota-plan-modal"
+          onClose={() => setTplDialogOpen(false)}
+        >
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -887,8 +875,7 @@ export default function EmailBroadcastSettings() {
                 </button>
               </div>
             </form>
-          </div>
-        </div>
+        </Modal>
       )}
     </>
   );

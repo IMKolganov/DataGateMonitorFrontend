@@ -1,4 +1,6 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { newYearSeason, readDisabledSeason, saveDisabledSeason } from "./newYear";
+import "../css/NewYear.css";
 import type { Theme } from "./themeContext";
 import { ThemeContext } from "./themeContext";
 
@@ -23,6 +25,23 @@ applyTheme(initialTheme);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
+
+  const [season, setSeason] = useState(() => newYearSeason(new Date()));
+  const [disabledSeason, setDisabledSeason] = useState(readDisabledSeason);
+  const newYear = season === null ? null : season !== disabledSeason;
+
+  useEffect(() => {
+    // Dashboards can stay open across the start or end of the season.
+    const timer = window.setInterval(() => setSeason(newYearSeason(new Date())), 60000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const toggleNewYear = () => {
+    if (!season) return;
+    const disabled = newYear ? season : 0;
+    setDisabledSeason(disabled);
+    saveDisabledSeason(disabled);
+  };
 
   useEffect(() => {
     applyTheme(theme);
@@ -50,7 +69,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme, newYear, toggleNewYear }}>
       {children}
     </ThemeContext.Provider>
   );

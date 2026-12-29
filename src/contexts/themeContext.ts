@@ -4,6 +4,8 @@ export type Theme = "light" | "dark";
 
 export type ThemeContextValue = {
   theme: Theme;
+  newYear: boolean | null;
+  toggleNewYear: () => void;
   setTheme: (theme: Theme) => void;
   toggleTheme: () => void;
 };

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 440" fill="none">
+  <defs>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#497698"/><stop offset="1" stop-color="#102c48"/>
+    </linearGradient>
+    <linearGradient id="ice" x2=".2" y2="1">
+      <stop stop-color="#a1dced"/><stop offset="1" stop-color="#387496"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffc367" stop-opacity=".85"/><stop offset="1" stop-color="#ffad41" stop-opacity="0"/>
+    </radialGradient>
+    <g id="fir">
+      <path fill="currentColor" d="M0 0L-14 40L-7 37L-21 66L-12 62L-29 94L-4 89V104H4V89L28 95L13 63L21 66L8 36L14 40Z"/>
+      <path fill="#b9e8f7" d="M0 0L-14 40L-3 31L1 34L4 29L14 40ZM-7 38L-21 66L-10 57L-5 59L-1 51L14 61L5 49L-1 43L-4 47ZM-12 63L-29 94L-16 84L-11 86L-6 79L3 83L-4 71L-10 74Z"/>
+    </g>
+    <g id="woods">
+      <use xlink:href="#fir" transform="translate(0 42) scale(.6)"/>
+      <use xlink:href="#fir" transform="translate(27 14) scale(.9)"/>
+      <use xlink:href="#fir" transform="translate(54 32) scale(.75)"/>
+      <use xlink:href="#fir" x="85"/>
+      <use xlink:href="#fir" transform="translate(108 47) scale(.55)"/>
+    </g>
+    <g id="house">
+      <path fill="#643e36" d="M0 70V31L33 2L66 32V70Z"/>
+      <path fill="#372f39" d="M66 32H115V70H66ZM89 0H99V30H89Z"/>
+      <path fill="#387093" d="M33 2H87L123 37H64Z"/>
+      <path stroke="#e1f6fc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="M-5 37L33 2H86L122 36H66L33 2"/>
+      <g fill="#ffdb87">
+        <path d="M19 39H27V49H19ZM29 39H37V49H29ZM19 51H27V61H19ZM29 51H37V61H29ZM79 44H89V58H79ZM96 44H106V58H96Z"/>
+        <circle cx="33" cy="24" r="4"/>
+      </g>
+      <g fill="url(#glow)"><circle cx="28" cy="50" r="33"/><circle cx="93" cy="49" r="27"/></g>
+    </g>
+    <path id="star" d="M0 -7L1 -1L5 0L1 1L0 7L-1 1L-5 0L-1 -1Z" fill="#fff5c3"/>
+  </defs>
+  <use xlink:href="#star" x="207" y="46"/>
+  <use xlink:href="#star" x="342" y="132"/>
+  <use xlink:href="#star" x="1297" y="92"/>
+  <use xlink:href="#star" x="1031" y="78"/>
+  <path fill="#88cbe0" d="M1152 29a35 35 0 1 0 46 48a39 39 0 0 1 -46 -48"/>
+  <path fill="url(#ridge)" d="M0 198L88 128L220 232L284 182L511 309L900 318L1110 163L1187 204L1335 111L1440 172V440H0Z"/>
+  <path fill="#97cbdf" d="M0 198L88 128L158 183L108 161L116 176L80 150L59 179L63 161ZM284 182L353 221L295 202L267 221ZM1042 213L1110 163L1187 204L1111 184L1116 199L1090 185ZM1187 204L1335 111L1440 172L1356 141L1370 165L1329 137L1284 176L1297 153Z"/>
+  <path fill="#214566" d="M0 184Q220 303 447 288T890 309Q1200 274 1440 185V440H0Z"/>
+  <g color="#255571" opacity=".8">
+    <use xlink:href="#woods" transform="translate(104 227) scale(.76)"/>
+    <use xlink:href="#woods" transform="translate(196 259) scale(.55)"/>
+    <use xlink:href="#woods" transform="translate(283 251) scale(.83)"/>
+    <use xlink:href="#woods" transform="translate(1051 259) scale(.78)"/>
+    <use xlink:href="#woods" transform="translate(1210 219) scale(.9)"/>
+    <use xlink:href="#woods" transform="translate(1306 150) scale(1.3)"/>
+  </g>
+  <path fill="url(#ice)" d="M0 267Q274 311 602 357T1440 248V440H0Z"/>
+  <use xlink:href="#house" transform="translate(161 242) scale(1.13)"/>
+  <use xlink:href="#house" transform="translate(1191 256) scale(.83)"/>
+  <path fill="#5795b5" d="M0 285Q344 316 486 397Q870 316 1440 289V440H0Z"/>
+  <g color="#103551">
+    <use xlink:href="#fir" transform="translate(68 52) scale(3.1)"/>
+    <use xlink:href="#fir" transform="translate(306 166) scale(2)"/>
+    <use xlink:href="#woods" transform="translate(313 239) scale(1.3)"/>
+    <use xlink:href="#woods" transform="translate(1303 104) scale(2.28)"/>
+  </g>
+  <path fill="url(#ice)" d="M0 324Q312 357 592 436Q1105 316 1440 308V440H0Z"/>
+  <g color="#081e36">
+    <use xlink:href="#fir" transform="translate(14 139) scale(3.2)"/>
+    <use xlink:href="#fir" transform="translate(134 234) scale(2.2)"/>
+    <use xlink:href="#fir" transform="translate(1300 268) scale(1.9)"/>
+    <use xlink:href="#fir" transform="translate(1436 116) scale(3.5)"/>
+  </g>
+</svg>
