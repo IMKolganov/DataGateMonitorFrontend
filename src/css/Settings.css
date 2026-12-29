@@ -1141,3 +1141,24 @@ button.tab.tab--with-icon {
 .android-filter .input {
   width: 13rem;
 }
+
+.android-page__intro {
+  max-width: 980px;
+}
+
+/* A select is shorter than a text input by default, which skews the row. */
+.android-page__filters .grid-filter-bar__input {
+  height: 2.4rem;
+}
+
+/* Sits on the same line as the filter inputs, under their labels. */
+.android-page__check {
+  min-height: 2.3rem;
+}
+
+.android-bypass__input {
+  width: 100%;
+  resize: vertical;
+  font-family: monospace;
+  box-sizing: border-box;
+}

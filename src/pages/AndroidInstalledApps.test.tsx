@@ -18,17 +18,23 @@ vi.mock("../components/ui/ThemeProvider.tsx", () => themeProviderMock);
 vi.mock("../components/ui/TableStyle.tsx", () => ({
   default: (props: MockGridProps) => {
     const columns = (props.columns ?? []) as GridColDef[];
-    const actions = columns.find((c) => c.field === "actions" || c.field === "userName");
+    const actions = columns.filter((c) => ["actions", "bypass", "userName"].includes(c.field));
     return (
       <>
         <MockDataGrid {...props} />
         {props.rows?.map((row, index) => (
-          <div key={index}>{actions?.renderCell?.({ row } as never) as ReactNode}</div>
+          <div key={index}>
+            {actions.map((c) => (
+              <span key={c.field}>{c.renderCell?.({ row } as never) as ReactNode}</span>
+            ))}
+          </div>
         ))}
       </>
     );
   },
 }));
+const bypass = { add: vi.fn(), remove: vi.fn(), has: vi.fn(() => false), ready: true };
+vi.mock("../hooks/useBypassApps", () => ({ useBypassApps: () => bypass }));
 vi.mock("../api/orval/mobile/mobile", () => ({
   useGetApiMobileInstalledAppsSummary: (...args: unknown[]) => summary(...(args as [])),
   useGetApiMobileInstalledApps: (...args: unknown[]) => devices(...(args as [])),
@@ -64,14 +70,14 @@ describe("AndroidInstalledApps", () => {
     await vi.waitFor(() =>
       expect(summary).toHaveBeenLastCalledWith(
         expect.objectContaining({ User: "alice", IncludeSystem: true, Page: 1 }),
-        { query: { enabled: true } },
+        { query: expect.objectContaining({ enabled: true }) },
       ),
     );
 
     await user.selectOptions(screen.getByLabelText("View"), "devices");
     expect(devices).toHaveBeenLastCalledWith(
       expect.objectContaining({ User: "alice" }),
-      { query: { enabled: true } },
+      { query: expect.objectContaining({ enabled: true }) },
     );
   });
 
@@ -102,6 +108,20 @@ describe("AndroidInstalledApps", () => {
 
     await user.type(screen.getByLabelText("App"), "bank");
     await vi.waitFor(() => expect(lastParams(summary)).toMatchObject({ Page: 1, Search: "bank" }));
+  });
+
+  it("adds an app to the VPN bypass list and removes it again", async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(screen.getByRole("button", { name: /Add$/ }));
+    expect(bypass.add).toHaveBeenCalledWith(["org.bank"]);
+
+    bypass.has.mockReturnValue(true);
+    await user.type(screen.getByLabelText("App"), "b");
+    await user.click(screen.getByRole("button", { name: /Added/ }));
+    expect(bypass.remove).toHaveBeenCalledWith("org.bank");
+    bypass.has.mockReturnValue(false);
   });
 
   it("says when nothing matches and reloads on demand", async () => {

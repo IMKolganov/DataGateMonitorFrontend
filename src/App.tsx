@@ -59,6 +59,7 @@ const NotificationVpnProfileSettings = lazy(() => import("./pages/NotificationVp
 const AndroidCrashReportsSettings = lazy(() => import("./pages/AndroidCrashReportsSettings"));
 const AndroidSettings = lazy(() => import("./pages/AndroidSettings"));
 const AndroidInstalledApps = lazy(() => import("./pages/AndroidInstalledApps"));
+const AndroidBypassApps = lazy(() => import("./pages/AndroidBypassApps"));
 const WindowsCrashReportsSettings = lazy(() => import("./pages/WindowsCrashReportsSettings"));
 const PerformanceSettings = lazy(() => import("./pages/PerformanceSettings"));
 const TelegramBotSettings = lazy(() => import("./pages/TelegramBotSettings"));
@@ -237,6 +238,7 @@ function App() {
                         <Route index element={<Navigate to="crashes" replace />} />
                         <Route path="crashes" element={withSuspense(<AndroidCrashReportsSettings />)} />
                         <Route path="apps" element={withSuspense(<AndroidInstalledApps />)} />
+                        <Route path="bypass" element={withSuspense(<AndroidBypassApps />)} />
                       </Route>
                       <Route path="android-crashes" element={<Navigate to="../android/crashes" replace />} />
                       <Route path="windows-crashes" element={withSuspense(<WindowsCrashReportsSettings />)} />

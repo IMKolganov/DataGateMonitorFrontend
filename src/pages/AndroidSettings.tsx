@@ -1,10 +1,11 @@
 import { NavLink, Outlet } from "react-router-dom";
-import { FaAndroid, FaBug, FaMobileAlt } from "react-icons/fa";
+import { FaAndroid, FaBug, FaMobileAlt, FaRoute } from "react-icons/fa";
 import "../css/tab.css";
 
 const TABS = [
   { path: "crashes", label: "Crashes", Icon: FaBug },
   { path: "apps", label: "Installed apps", Icon: FaMobileAlt },
+  { path: "bypass", label: "VPN bypass", Icon: FaRoute },
 ];
 
 export default function AndroidSettings() {

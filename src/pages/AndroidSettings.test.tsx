@@ -23,5 +23,6 @@ describe("AndroidSettings", () => {
 
     expect(screen.getByText("apps page")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Installed apps" })).toHaveClass("active-tab");
+    expect(screen.getByRole("link", { name: "VPN bypass" })).toHaveAttribute("href", "/android/bypass");
   });
 });
