@@ -30,6 +30,22 @@ type MockGroup = { id: number; name: string; sortOrder: number; serverIds: numbe
 let nextMockGroupId = 11;
 let mockGroups: MockGroup[] = [{ id: 10, name: "EU", sortOrder: 0, serverIds: [1, 3] }];
 
+let mockBypassApps = ["ru.rostel", "ru.sberbankmobile"];
+
+const mockInstalledApps = [
+  ["ru.sberbankmobile", "СберБанк"],
+  ["org.telegram.messenger", "Telegram"],
+  ["ru.rostel", "Госуслуги"],
+  ["ru.yandex.taxi", "Яндекс Go"],
+  ...Array.from({ length: 60 }, (_, i) => [`com.example.app${i + 1}`, `Example ${i + 1}`]),
+].map(([packageName, label], i) => ({
+  packageName,
+  label,
+  isSystemApp: false,
+  usersCount: Math.max(1, 7 - Math.floor(i / 10)),
+  devicesCount: Math.max(1, 11 - Math.floor(i / 8)),
+}));
+
 function cloneGroups(): MockGroup[] {
   return mockGroups.map((g) => ({ ...g, serverIds: [...g.serverIds] }));
 }
@@ -671,6 +687,26 @@ function mockPayload(
     const id = Number(deleteRule[1]);
     mockAccessRules = mockAccessRules.filter((rule) => rule.id !== id);
     return {};
+  }
+
+  if (pathname.endsWith("/api/mobile/recommended-bypass-apps")) {
+    if (method === "PUT" && Array.isArray(body.packageNames)) {
+      mockBypassApps = [...new Set(body.packageNames.map(String))].sort();
+    }
+    return { packageNames: mockBypassApps };
+  }
+
+  if (method === "GET" && pathname.endsWith("/api/mobile/installed-apps/summary")) {
+    const page = Number(search.get("Page")) || 1;
+    const pageSize = Number(search.get("PageSize")) || 50;
+    return {
+      apps: {
+        page,
+        pageSize,
+        totalCount: mockInstalledApps.length,
+        items: mockInstalledApps.slice((page - 1) * pageSize, page * pageSize),
+      },
+    };
   }
 
   if (method === "GET") return {};
