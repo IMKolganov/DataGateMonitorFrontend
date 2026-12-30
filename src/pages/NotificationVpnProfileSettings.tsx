@@ -384,6 +384,7 @@ export default function NotificationVpnProfileSettings() {
         <FaBell className="icon" aria-hidden />
         <span>VPN profile notifications</span>
       </h2>
+      <div className="settings-divider" />
       <p className="settings-description" style={{ marginBottom: 16 }}>
         Master switch turns off every admin notification covered below. When it is on, each <strong>Notify</strong>{" "}
         checkbox enables or disables that kind for both the dashboard and Telegram DM (admins with a linked Telegram

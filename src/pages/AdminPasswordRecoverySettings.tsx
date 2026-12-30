@@ -89,6 +89,7 @@ export default function AdminPasswordRecoverySettings() {
           <FaKey className="icon" aria-hidden />
           <span>Admin password recovery</span>
         </h2>
+        <div className="settings-divider" />
         <p className="success-message" style={{ maxWidth: 720 }}>
           Password has been changed. You can sign in with the new password (this session is unchanged until you log out).
         </p>
@@ -105,6 +106,7 @@ export default function AdminPasswordRecoverySettings() {
         <FaKey className="icon" aria-hidden />
         <span>Admin password recovery</span>
       </h2>
+      <div className="settings-divider" />
 
       <p className="settings-item-description" style={{ marginBottom: 24, maxWidth: 960 }}>
         Request a one-time code for any administrator login that uses password sign-in, then set a new password. The same

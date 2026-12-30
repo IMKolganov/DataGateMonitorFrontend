@@ -15,6 +15,7 @@ export default function AndroidSettings() {
         <FaAndroid className="icon" aria-hidden />
         <span>Android</span>
       </h2>
+      <div className="settings-divider" />
 
       <nav className="tabs" aria-label="Android sections">
         {TABS.map(({ path, label, Icon }) => (

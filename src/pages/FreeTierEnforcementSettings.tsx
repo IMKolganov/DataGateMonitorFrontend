@@ -61,6 +61,7 @@ export default function FreeTierEnforcementSettings() {
         <FaUserSlash className="icon" aria-hidden />
         <span>Free tier enforcement</span>
       </h2>
+      <div className="settings-divider" />
       <p className="settings-description">
         Disconnects Free/Default-plan users who are not subscribed to the required Telegram
         channel (linked accounts are not exempt), and optionally revokes their OVPN certificate
