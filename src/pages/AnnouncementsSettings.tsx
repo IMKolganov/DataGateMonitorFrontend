@@ -63,6 +63,11 @@ export default function AnnouncementsSettings() {
 
   return (
     <>
+      <h2 className="settings-page__h2-with-icon">
+        <FaBullhorn className="icon" aria-hidden />
+        <span>Announcements</span>
+      </h2>
+      <div className="settings-divider" />
       <div className="settings-card">
         <h3 className="settings-card__h3-with-icon">
           <FaBullhorn className="icon" aria-hidden />

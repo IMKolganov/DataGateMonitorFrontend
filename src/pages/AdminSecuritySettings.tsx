@@ -184,6 +184,7 @@ export default function AdminSecuritySettings() {
         <FaShieldAlt className="icon" aria-hidden />
         <span>Admin security</span>
       </h2>
+      <div className="settings-divider" />
 
       <p className="settings-item-description" style={{ marginBottom: 24, maxWidth: 960 }}>
         Administrators must use an authenticator app (Google Authenticator, Authy, 1Password, etc.) for a
