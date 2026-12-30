@@ -597,6 +597,7 @@ export default function EmailBroadcastSettings() {
         <FaEnvelope className="icon" aria-hidden />
         <span>Email broadcast</span>
       </h2>
+      <div className="settings-divider" />
 
       <p className="settings-item-description" style={{ marginBottom: 20, maxWidth: 960 }}>
         Uses the configured email provider (SMTP or Resend). Save reusable layouts as templates, then use them in the

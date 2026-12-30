@@ -12,8 +12,21 @@ let failLoad = false;
 const put = vi.fn();
 
 vi.mock("../api/mutator", () => ({
-  ogmMutator: async ({ url, method, data }: { url: string; method: string; data?: { packageNames: string[] } }) => {
-    if (url.endsWith("summary")) return { apps: { items: [{ packageName: "org.bank", label: "Bank" }] } };
+  ogmMutator: async ({
+    url,
+    method,
+    data,
+    params,
+  }: {
+    url: string;
+    method: string;
+    data?: { packageNames: string[] };
+    params?: { Page: number };
+  }) => {
+    if (url.endsWith("summary")) {
+      const app = params?.Page === 1 ? { packageName: "org.first" } : { packageName: "org.bank", label: "Bank", usersCount: 3 };
+      return { apps: { totalCount: 2, items: [app] } };
+    }
     if (method === "PUT") {
       put(data?.packageNames);
       stored = data?.packageNames ?? [];
@@ -68,6 +81,13 @@ describe("AndroidBypassApps", () => {
 
     await vi.waitFor(() => expect(put).toHaveBeenCalledWith(["org.bank", "org.other", "ru.rostel"]));
     await vi.waitFor(() => expect(screen.getByLabelText("Add packages")).toHaveValue(""));
+  });
+
+  it("names apps found beyond the first page of the installed apps report", async () => {
+    stored = ["org.bank", "org.nobody"];
+    renderPage();
+
+    expect(await screen.findByText(/1 of 2 are on users' devices/)).toBeInTheDocument();
   });
 
   it("removes one package", async () => {

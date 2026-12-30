@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import type { GridColDef } from "@mui/x-data-grid";
 import { FaPlus, FaSync, FaTrash } from "react-icons/fa";
 import Grid from "../components/ui/TableStyle.tsx";
 import CustomThemeProvider from "../components/ui/ThemeProvider.tsx";
-import { useGetApiMobileInstalledAppsSummary } from "../api/orval/mobile/mobile";
+import { getApiMobileInstalledAppsSummary } from "../api/orval/mobile/mobile";
 import type {
   MobileResponsesInstalledAppSummary,
   MobileResponsesInstalledAppsSummaryResponse,
@@ -22,17 +23,35 @@ type Row = {
   devicesCount: number | null;
 };
 
+const SUMMARY_PAGE_SIZE = 500; // the API's maximum
+
+/** Every reported app: with system ones there are more packages than one page holds. */
+async function loadInstalledApps(signal: AbortSignal) {
+  const apps: MobileResponsesInstalledAppSummary[] = [];
+  for (let page = 1; ; page++) {
+    const data = await getApiMobileInstalledAppsSummary(
+      { Page: page, PageSize: SUMMARY_PAGE_SIZE, IncludeSystem: true },
+      undefined,
+      signal,
+    );
+    // ogmMutator unwraps ApiResponse.data at runtime; Orval types still use the Api* wrapper.
+    const paged = (data as unknown as MobileResponsesInstalledAppsSummaryResponse).apps;
+    const items = paged?.items ?? [];
+    apps.push(...items);
+    if (items.length === 0 || apps.length >= (paged?.totalCount ?? 0)) return apps;
+  }
+}
+
 export default function AndroidBypassApps() {
   const bypass = useBypassApps();
   const [input, setInput] = useState("");
 
   // Names and popularity come from the collected app lists; an app nobody reported shows a dash.
-  const summaryQuery = useGetApiMobileInstalledAppsSummary({ Page: 1, PageSize: 500, IncludeSystem: true });
-  const known = new Map(
-    (
-      (summaryQuery.data as unknown as MobileResponsesInstalledAppsSummaryResponse | undefined)?.apps?.items ?? []
-    ).map((app: MobileResponsesInstalledAppSummary) => [app.packageName, app]),
-  );
+  const installedQuery = useQuery({
+    queryKey: ["android-installed-apps-all"],
+    queryFn: ({ signal }) => loadInstalledApps(signal),
+  });
+  const known = new Map((installedQuery.data ?? []).map((app) => [app.packageName, app]));
 
   const rows: Row[] = bypass.packageNames.map((packageName) => {
     const app = known.get(packageName);
@@ -43,6 +62,8 @@ export default function AndroidBypassApps() {
       devicesCount: app?.devicesCount ?? null,
     };
   });
+
+  const installedCount = rows.filter((row) => row.usersCount !== null).length;
 
   const { valid, invalid } = parsePackageNames(input);
   const fresh = valid.filter((name) => !bypass.has(name));
@@ -119,6 +140,17 @@ export default function AndroidBypassApps() {
         </div>
       </div>
 
+      {installedQuery.data ? (
+        <p className="settings-item-description">
+          {installedCount} of {rows.length} are on users' devices; the rest have no name or counts yet.
+        </p>
+      ) : null}
+      {installedQuery.error ? (
+        <p className="error-message error-message--mb-8">
+          Failed to load app names: {errorMessage(installedQuery.error)}
+        </p>
+      ) : null}
+
       {bypass.error ? (
         <p className="error-message error-message--mb-8">
           Failed to load the VPN bypass list: {errorMessage(bypass.error)}
@@ -133,7 +165,11 @@ export default function AndroidBypassApps() {
             columns={columns}
             getRowId={(r) => (r as Row).packageName}
             pageSizeOptions={[20, 50, 100]}
-            initialState={{ pagination: { paginationModel: { pageSize: 50 } } }}
+            initialState={{
+              pagination: { paginationModel: { pageSize: 50 } },
+              // The apps people actually have come first.
+              sorting: { sortModel: [{ field: "usersCount", sort: "desc" }] },
+            }}
             loading={bypass.loading}
             disableRowSelectionOnClick
             localeText={{ noRowsLabel: "The list is empty." }}

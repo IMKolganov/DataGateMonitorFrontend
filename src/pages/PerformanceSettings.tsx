@@ -243,6 +243,7 @@ export default function PerformanceSettings() {
         <FaTachometerAlt className="icon" aria-hidden />
         <span>Performance</span>
       </h2>
+      <div className="settings-divider" />
 
       <p style={{ color: "var(--text-muted)", marginTop: 0 }}>
         Slow/error HTTP API requests (≥ HttpSlowMs or 5xx) and EF SQL (≥ DbSlowMs or failed).

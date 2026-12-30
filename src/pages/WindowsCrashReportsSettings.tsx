@@ -175,6 +175,7 @@ export default function WindowsCrashReportsSettings() {
         <FaWindows className="icon" aria-hidden />
         <span>Windows crash reports</span>
       </h2>
+      <div className="settings-divider" />
 
       <p className="settings-item-description" style={{ marginBottom: 14, maxWidth: 980 }}>
         Shows recent desktop crash reports from `api/v1/windows/crash-ingest/recent`. Data is redacted by backend.
