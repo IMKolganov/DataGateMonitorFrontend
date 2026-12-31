@@ -46,6 +46,7 @@ const PendingServerDiscoveryReviewPage = lazy(
 const NotFound = lazy(() => import("./pages/NotFound"));
 const PiHoleServerTab = lazy(() => import("./pages/PiHoleServerTab"));
 const AvailabilityCheckServerTab = lazy(() => import("./pages/AvailabilityCheckServerTab"));
+const AvailabilityOverview = lazy(() => import("./pages/AvailabilityOverview"));
 const ServerAccessTab = lazy(() => import("./pages/ServerAccessTab"));
 const Settings = lazy(() => import("./pages/Settings"));
 const ApplicationSettings = lazy(() => import("./pages/ApplicationSettings"));
@@ -219,6 +220,7 @@ function App() {
                       <Route path="geolitedb" element={withSuspense(<GeoLiteDbSettings />)} />
                       <Route path="vpn-notifications" element={withSuspense(<NotificationVpnProfileSettings />)} />
                       <Route path="cert-expiry" element={withSuspense(<CertExpirySettings />)} />
+                      <Route path="availability" element={withSuspense(<AvailabilityOverview />)} />
                       <Route path="cert-expiry/runs/:runId" element={withSuspense(<CertExpiryRunDetailPage />)} />
                       <Route path="telegrambot" element={withSuspense(<TelegramBotSettings />)} />
                       <Route path="users/quotas" element={withSuspense(<UserQuotasPage />)} />
