@@ -3,7 +3,7 @@ import { NewYearToggle } from "../ui/NewYearToggle";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import "../../css/Header.css";
-import { FaBell, FaDoorClosed, FaSun, FaMoon, FaServer, FaCog, FaInfoCircle, FaEnvelope, FaChartLine, FaClipboardList } from "react-icons/fa";
+import { FaBell, FaDoorClosed, FaSun, FaMoon, FaServer, FaCog, FaInfoCircle, FaEnvelope, FaChartLine } from "react-icons/fa";
 import { logout } from "../../api/apirequest.ts";
 import { getCurrentUser, isAdmin } from "../../utils/auth/authSelectors";
 import { parseTelegramNumericId } from "../../utils/telegramNumericId.ts";
@@ -41,13 +41,6 @@ export function Header() {
                             <FaChartLine className="icon" /> Overview
                         </Link>
                     </li>
-                    {isAdmin(user) && (
-                        <li>
-                            <Link to="/server-report" onClick={() => setMenuOpen(false)}>
-                                <FaClipboardList className="icon" /> Server report
-                            </Link>
-                        </li>
-                    )}
 
                     {isAdmin(user) && (
                         <li>
