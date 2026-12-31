@@ -34,6 +34,7 @@ import { ACCESS_TOKEN_KEY } from "../const";
 import { SystemRoles } from "../../constants/systemRoles";
 import {
   ADMIN_IDLE_WARNING_BEFORE_MS,
+  ADMIN_LAST_ACTIVITY_KEY,
   requestStaySignedIn,
   startAdminIdleSession,
 } from "./adminIdleSession";
@@ -257,6 +258,35 @@ describe("startAdminIdleSession", () => {
     expect(logout).not.toHaveBeenCalled();
     vi.advanceTimersByTime(1);
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not log out while another tab is active", async () => {
+    const { warnings, clears, dispose } = listenWarnings();
+    stop = startAdmin(3);
+    await flushPolicyFetch();
+    vi.advanceTimersByTime(3 * 60_000 - ADMIN_IDLE_WARNING_BEFORE_MS);
+    expect(warnings).toHaveLength(1);
+
+    localStorage.setItem(ADMIN_LAST_ACTIVITY_KEY, String(Date.now()));
+    window.dispatchEvent(new StorageEvent("storage", { key: ADMIN_LAST_ACTIVITY_KEY }));
+
+    expect(clears).toHaveLength(1);
+    vi.advanceTimersByTime(3 * 60_000 - 1);
+    expect(logout).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(logout).toHaveBeenCalledTimes(1);
+    dispose();
+  });
+
+  it("re-reads shared activity before logging out if the storage event was missed", async () => {
+    stop = startAdmin(3);
+    await flushPolicyFetch();
+    vi.advanceTimersByTime(2 * 60_000);
+    localStorage.setItem(ADMIN_LAST_ACTIVITY_KEY, String(Date.now()));
+
+    vi.advanceTimersByTime(60_000);
+
+    expect(logout).not.toHaveBeenCalled();
   });
 
   it("stop cancels pending logout and clears stay-signed-in hook", async () => {

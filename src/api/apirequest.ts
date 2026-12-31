@@ -10,6 +10,11 @@ import { clearStoredProfileAvatarUrl } from "../utils/auth/storedProfileAvatar.t
 import { notifyAccessTokenRefreshed } from "../utils/auth/accessTokenEvents.ts";
 import { notifyAdminApiActivity } from "../utils/auth/adminIdleSessionEvents.ts";
 import { authErrFields, authLog } from "../utils/auth/authLog.ts";
+import {
+  adoptRotatedSession,
+  waitForRotatedSession,
+  withRefreshLock,
+} from "../utils/auth/sharedRefresh.ts";
 import { getOrCreateDeviceId } from "../utils/auth/deviceId.ts";
 import {
   buildLoginRedirectUrl,
@@ -233,8 +238,18 @@ export const getWebSocketUrlForBackgroundService = async (): Promise<string> => 
   )}`;
 };
 
-const refreshAccessToken = async (): Promise<string> => {
+const REFRESH_TIMEOUT_MS = 30_000;
+
+/** `tokenBeforeLock`: the refresh token this tab held before queuing for the shared lock. */
+const refreshAccessToken = async (tokenBeforeLock: string | null): Promise<string> => {
   await ensureApiBaseUrl();
+
+  const adopted = adoptRotatedSession(tokenBeforeLock);
+  if (adopted) {
+    authLog("refreshAccessToken: another tab already refreshed — using its session");
+    notifyAccessTokenRefreshed();
+    return adopted;
+  }
 
   const refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY);
   if (!refreshToken) {
@@ -254,6 +269,8 @@ const refreshAccessToken = async (): Promise<string> => {
         `${API_BASE_URL}/api/auth/refresh`,
         body,
         {
+          // Other tabs queue behind this request, so it must not hang forever.
+          timeout: REFRESH_TIMEOUT_MS,
           headers: {
             "Content-Type": "application/json",
             "X-Device-Id": body.deviceId ?? getOrCreateDeviceId(),
@@ -292,14 +309,24 @@ const refreshAccessToken = async (): Promise<string> => {
     return newAccess;
   } catch (err) {
     authLog("refreshAccessToken: error", authErrFields(err));
+    // A rejection can simply mean another tab rotated this token first.
+    if (shouldLogoutOnRefreshError(err)) {
+      const winner = await waitForRotatedSession(refreshToken);
+      if (winner) {
+        authLog("refreshAccessToken: rejected, but another tab refreshed — using its session");
+        notifyAccessTokenRefreshed();
+        return winner;
+      }
+    }
     throw err;
   }
 };
 
-// Ensures only one refresh in parallel
+// Ensures only one refresh in parallel: per tab by the promise, across tabs by the lock
 const getOrCreateRefresh = (): Promise<string> => {
   if (!refreshPromise) {
-    refreshPromise = refreshAccessToken().finally(() => {
+    const tokenBeforeLock = localStorage.getItem(REFRESH_TOKEN_KEY);
+    refreshPromise = withRefreshLock(() => refreshAccessToken(tokenBeforeLock)).finally(() => {
       refreshPromise = null;
     });
   }
