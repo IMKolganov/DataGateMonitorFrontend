@@ -25,9 +25,11 @@ import type {
 
 import type {
   ApiAvailabilityCheckResponsesAvailabilityCheckStatusResponse,
+  ApiAvailabilityCheckResponsesAvailabilityOverviewResponse,
   ApiSystemString,
   AvailabilityCheckRequestsUpdateAvailabilityCheckServerSettingsRequest,
-  AvailabilityCheckRequestsUpdateAvailabilityCheckSettingsRequest
+  AvailabilityCheckRequestsUpdateAvailabilityCheckSettingsRequest,
+  GetApiAvailabilityCheckOverviewParams
 } from '../model';
 
 import { ogmMutator } from '../../mutator';
@@ -51,6 +53,93 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+export const getApiAvailabilityCheckOverview = (
+    params?: GetApiAvailabilityCheckOverviewParams,
+ options?: SecondParameter<typeof ogmMutator>,signal?: AbortSignal
+) => {
+
+
+      return ogmMutator<ApiAvailabilityCheckResponsesAvailabilityOverviewResponse>(
+      {url: `/api/availability-check/overview`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGetApiAvailabilityCheckOverviewQueryKey = (params?: GetApiAvailabilityCheckOverviewParams,) => {
+    return [
+    `/api/availability-check/overview`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetApiAvailabilityCheckOverviewQueryOptions = <TData = Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError = unknown>(params?: GetApiAvailabilityCheckOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApiAvailabilityCheckOverviewQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>> = ({ signal }) => getApiAvailabilityCheckOverview(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApiAvailabilityCheckOverviewQueryResult = NonNullable<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>>
+export type GetApiAvailabilityCheckOverviewQueryError = unknown
+
+
+export function useGetApiAvailabilityCheckOverview<TData = Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError = unknown>(
+ params: undefined |  GetApiAvailabilityCheckOverviewParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiAvailabilityCheckOverview<TData = Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError = unknown>(
+ params?: GetApiAvailabilityCheckOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>,
+          TError,
+          Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApiAvailabilityCheckOverview<TData = Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError = unknown>(
+ params?: GetApiAvailabilityCheckOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetApiAvailabilityCheckOverview<TData = Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError = unknown>(
+ params?: GetApiAvailabilityCheckOverviewParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApiAvailabilityCheckOverview>>, TError, TData>>, request?: SecondParameter<typeof ogmMutator>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApiAvailabilityCheckOverviewQueryOptions(params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 export const getApiAvailabilityCheckStatus = (
 
