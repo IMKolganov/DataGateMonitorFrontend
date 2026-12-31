@@ -1,3 +1,4 @@
+import { Snowfall } from "../ui/Snowfall";
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -96,6 +97,7 @@ const ForgotPasswordPage: React.FC = () => {
   if (resetSuccess) {
     return (
       <div className="login-container">
+          <Snowfall className="snowfall-local" />
         <div className="login-wrapper">
           <div className="login-logo-circle">
             <img src="/favicon.png" alt="Logo" className="logo-icon-login" />
@@ -116,6 +118,7 @@ const ForgotPasswordPage: React.FC = () => {
 
   return (
     <div className="login-container">
+        <Snowfall className="snowfall-local" />
       <div className="login-wrapper">
         <div className="login-logo-circle">
           <img src="/favicon.png" alt="Logo" className="logo-icon-login" />

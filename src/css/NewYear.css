@@ -139,37 +139,43 @@
   left: 12px;
 }
 
-[data-new-year] .login-container::after {
-  content: "";
-  position: absolute;
-  inset: -240px 0 0;
+.snowfall {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(circle at 12% 23%, var(--winter-snow) 1px, transparent 2px),
-    radial-gradient(circle at 67% 81%, var(--winter-snow) 1.5px, transparent 3px),
-    radial-gradient(circle at 39% 53%, var(--winter-snow) 1px, transparent 1.5px),
-    radial-gradient(circle at 86% 37%, var(--winter-snow) 1px, transparent 2px);
-  background-size: 198px 240px;
-  opacity: .55;
-  mask-image: linear-gradient(90deg, black, transparent calc(50% - 205px),
-    transparent calc(50% + 205px), black);
 }
 
-@media (prefers-reduced-motion: no-preference) and (min-width: 500px) {
-  [data-new-year] .login-container::after {
-    animation: winter-snowfall 16s linear infinite;
-  }
+/* A negative z-index stays above the background of an isolated parent and below its content. */
+[data-new-year],
+[data-new-year] .login-container {
+  isolation: isolate;
 }
 
-@keyframes winter-snowfall {
-  to { transform: translateY(240px); }
+.snowfall.snowfall-local {
+  position: absolute;
+}
+
+/* Auth pages cover the app-wide layer with their own, so switch the hidden one off. */
+[data-new-year]:has(.login-container) > .snowfall {
+  display: none;
+}
+
+/* Page-wide surfaces let the snow through; cards, tables and forms on them stay solid. */
+[data-new-year] :is(.servers-with-details-container, .servers-with-details-root, .servers-home-panel,
+  .server-list-panel, .server-details-panel, .server-details-panel-mobile, .settings-container,
+  .content-wrapper, .page) {
+  background: transparent;
+}
+
+/* The overview page sets its background inline. */
+[data-new-year] .overview-surface {
+  background: transparent !important;
 }
 
 @media (max-width: 499px) {
-  [data-new-year] .login-container::after {
-    height: 500px;
-    mask-image: linear-gradient(transparent, black 50%, transparent);
-  }
   [data-new-year] .login-wrapper {
     z-index: 1;
   }
