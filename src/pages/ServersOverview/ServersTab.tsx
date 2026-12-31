@@ -4,6 +4,7 @@ import type { GridColDef } from "@mui/x-data-grid";
 import { FaBan, FaClock, FaPlusCircle, FaSignal } from "react-icons/fa";
 import Grid from "../../components/ui/TableStyle.tsx";
 import { Card } from "./StatsCards";
+import ServersChart from "./ServersChart";
 import CustomThemeProvider from "../../components/ui/ThemeProvider.tsx";
 import { useGetApiAvailabilityCheckOverview } from "../../api/orval/availability-check/availability-check";
 import type {
@@ -83,14 +84,14 @@ export default function ServersTab({ from, to }: { from: Date; to: Date }) {
   const activeDays = (data?.days ?? []).filter((d) => d.serversCreated || d.incidents).reverse();
 
   return (
-    <div>
+    <div className="server-report">
       <p className="settings-item-description">
         Each outage is recorded at the first failed availability check. “Blocked for the probe” means the probe
         could not reach a server that the backend could, and the server has not recovered since.
       </p>
 
       {query.error ? (
-        <p className="error-message error-message--mb-8">
+        <p className="error-message">
           Failed to load server counts (periods of up to one year are supported): {errorMessage(query.error)}
         </p>
       ) : null}
@@ -101,14 +102,19 @@ export default function ServersTab({ from, to }: { from: Date; to: Date }) {
         <Card icon={FaClock} title="Median hours until blocked" value={data?.medianHoursToBlock ?? "—"} />
         <Card icon={FaSignal} title="Outages" value={data?.incidents ?? "—"} />
       </div>
-      <p>
-        <strong>By verdict:</strong> {breakdown(data?.byVerdict, VERDICTS)}
-        <br />
-        <strong>By failed step:</strong> {breakdown(data?.byCause, CAUSES)}
-      </p>
+      <div className="server-report-panel server-report-breakdown">
+        <span>
+          <strong>By verdict:</strong> {breakdown(data?.byVerdict, VERDICTS)}
+        </span>
+        <span>
+          <strong>By failed step:</strong> {breakdown(data?.byCause, CAUSES)}
+        </span>
+      </div>
+
+      {activeDays.length > 0 && <ServersChart days={data?.days ?? []} />}
 
       {activeDays.length > 0 && (
-        <div className="data-grid-wrap">
+        <div className="server-report-panel">
           <table className="server-report-days">
             <thead>
               <tr>

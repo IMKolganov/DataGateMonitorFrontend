@@ -1,14 +1,44 @@
+.server-report {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The stack's gap is the only vertical spacing. */
+.server-report > *,
+.server-report .data-grid-wrap {
+  margin: 0;
+}
+
 .server-report-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 12px;
-  margin-bottom: 12px;
+}
+
+.server-report-panel {
+  padding: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-body);
+  color: var(--text-secondary);
+  min-width: 0;
+}
+
+.server-report-panel figcaption {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.server-report-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 32px;
 }
 
 .server-report-days {
   width: 100%;
   border-collapse: collapse;
-  margin-bottom: 12px;
 }
 
 .server-report-days th,
@@ -16,6 +46,10 @@
   padding: 6px 12px;
   border-bottom: 1px solid var(--border-color);
   text-align: right;
+}
+
+.server-report-days tbody tr:last-child td {
+  border-bottom: none;
 }
 
 .server-report-days th:first-child,

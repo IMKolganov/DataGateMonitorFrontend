@@ -593,7 +593,7 @@ function mockPayload(
       incidents: 24,
       byVerdict: { blocked_for_probe: 20, server_down: 4 },
       byCause: { tcp: 19, dns: 5 },
-      days: [1, 2, 3].map((n) => ({ date: day(n).slice(0, 10), serversCreated: 5 - n, blocked: n + 1, incidents: n + 2 })),
+      days: [3, 2, 1].map((n) => ({ date: day(n).slice(0, 10), serversCreated: 5 - n, blocked: n + 1, incidents: n + 2 })),
       items: [
         incident(1, "London 14", 3.5, "blocked_for_probe"),
         incident(2, "Madrid 53", 6.6, "blocked_for_probe", true),
