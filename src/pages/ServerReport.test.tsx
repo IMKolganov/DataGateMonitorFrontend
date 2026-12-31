@@ -26,18 +26,18 @@ vi.mock("../api/orval/availability-check/availability-check", () => ({
   useGetApiAvailabilityCheckOverview: (params: { from: string }) => overview(params),
 }));
 
-import AvailabilityOverview from "./AvailabilityOverview";
+import ServerReport from "./ServerReport";
 
-describe("AvailabilityOverview", () => {
+describe("ServerReport", () => {
   it("shows totals and reasons, and asks for a new period", async () => {
     render(
       <MemoryRouter>
-        <AvailabilityOverview />
+        <ServerReport />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Blocked for the probe: 2, Server down: 1")).toBeTruthy();
-    expect(screen.getByText("TCP port: 3")).toBeTruthy();
+    expect(screen.getByText(/Blocked for the probe: 2, Server down: 1/)).toBeTruthy();
+    expect(screen.getByText(/TCP port: 3/)).toBeTruthy();
     expect(screen.getByText("2026-12-30")).toBeTruthy();
 
     const before = overview.mock.calls.at(-1)![0].from;

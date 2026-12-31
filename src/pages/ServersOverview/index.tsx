@@ -8,6 +8,7 @@ import type { IconType } from "react-icons";
 import { errorMessage } from "../../utils/errorMessage";
 import DateRangeFilter, { type Grouping, type DateRangeChange } from "../../components/DateRangeFilter";
 import StatsCards from "./StatsCards";
+import ServerLossSummary from "./ServerLossSummary";
 import OverviewChart from "./OverviewChart";
 import GeoMap from "./GeoMap";
 import { StatisticsScopeBanner } from "./StatisticsScopeBanner";
@@ -930,6 +931,7 @@ export default function ServersOverview() {
 
       <DateRangeFilter from={from} to={to} grouping={grouping} onChange={onFilterChange} />
       <StatsCards totals={totalsForCards} loading={loadingTotals} />
+      {viewerIsAdmin && isGlobalServersPage ? <ServerLossSummary from={from} to={to} /> : null}
 
       <div className="tabs desktop-tabs" role="tablist" aria-label="Overview sections">
         {overviewTabs.map((tab) => {

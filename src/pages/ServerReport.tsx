@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { keepPreviousData } from "@tanstack/react-query";
 import type { GridColDef } from "@mui/x-data-grid";
-import { FaSync } from "react-icons/fa";
+import { FaBan, FaClock, FaPlusCircle, FaServer, FaSignal, FaSync } from "react-icons/fa";
 import Grid from "../components/ui/TableStyle.tsx";
+import { Card } from "./ServersOverview/StatsCards";
 import CustomThemeProvider from "../components/ui/ThemeProvider.tsx";
 import { useGetApiAvailabilityCheckOverview } from "../api/orval/availability-check/availability-check";
 import type {
@@ -14,6 +15,7 @@ import { errorMessage } from "../utils/errorMessage";
 import "../css/Settings.css";
 import "../css/Table.css";
 import "../css/GridFilterBar.css";
+import "../css/ServerReport.css";
 
 const VERDICTS: Record<string, string> = {
   blocked_for_probe: "Blocked for the probe",
@@ -74,7 +76,7 @@ const columns: GridColDef[] = [
   { field: "summary", headerName: "Probe message", flex: 0.35, minWidth: 280 },
 ];
 
-export default function AvailabilityOverview() {
+export default function ServerReport() {
   const [period, setPeriod] = useState({ days: 30, from: periodStart(30) });
 
   const query = useGetApiAvailabilityCheckOverview(
@@ -86,17 +88,13 @@ export default function AvailabilityOverview() {
 
   const activeDays = (data?.days ?? []).filter((d) => d.serversCreated || d.incidents).reverse();
 
-  const totals: [string, string | number][] = [
-    ["Servers created", data?.serversCreated ?? "—"],
-    ["Servers blocked", data?.blockedServers ?? "—"],
-    ["Median hours until blocked", data?.medianHoursToBlock ?? "—"],
-    ["Outages", data?.incidents ?? "—"],
-    ["By verdict", breakdown(data?.byVerdict, VERDICTS)],
-    ["By failed step", breakdown(data?.byCause, CAUSES)],
-  ];
-
   return (
-    <div>
+    <div className="content-wrapper wide-table settings">
+      <h2 className="settings-page__h2-with-icon">
+        <FaServer className="icon" aria-hidden />
+        Server report
+      </h2>
+      <div className="settings-divider" />
       <p className="settings-item-description">
         Each outage is recorded at the first failed availability check. “Blocked for the probe” means the probe
         could not reach a server that the backend could, and the server has not recovered since.
@@ -137,16 +135,21 @@ export default function AvailabilityOverview() {
         </p>
       ) : null}
 
-      {totals.map(([label, value]) => (
-        <div className="settings-item" key={label}>
-          <span>{label}</span>
-          <strong>{value}</strong>
-        </div>
-      ))}
+      <div className="server-report-cards">
+        <Card icon={FaPlusCircle} title="Servers created" value={data?.serversCreated ?? "—"} />
+        <Card icon={FaBan} title="Servers blocked" value={data?.blockedServers ?? "—"} />
+        <Card icon={FaClock} title="Median hours until blocked" value={data?.medianHoursToBlock ?? "—"} />
+        <Card icon={FaSignal} title="Outages" value={data?.incidents ?? "—"} />
+      </div>
+      <p>
+        <strong>By verdict:</strong> {breakdown(data?.byVerdict, VERDICTS)}
+        <br />
+        <strong>By failed step:</strong> {breakdown(data?.byCause, CAUSES)}
+      </p>
 
       {activeDays.length > 0 && (
         <div className="data-grid-wrap">
-          <table className="table">
+          <table className="server-report-days">
             <thead>
               <tr>
                 <th>Day (UTC)</th>
