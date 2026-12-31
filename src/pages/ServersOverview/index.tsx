@@ -2,12 +2,13 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { FaChartLine, FaUsers, FaGlobe, FaBolt, FaFilter } from "react-icons/fa";
+import { FaChartLine, FaUsers, FaGlobe, FaBolt, FaFilter, FaServer } from "react-icons/fa";
 import type { IconType } from "react-icons";
 
 import { errorMessage } from "../../utils/errorMessage";
 import DateRangeFilter, { type Grouping, type DateRangeChange } from "../../components/DateRangeFilter";
 import StatsCards from "./StatsCards";
+import ServersTab from "./ServersTab";
 import OverviewChart from "./OverviewChart";
 import GeoMap from "./GeoMap";
 import { StatisticsScopeBanner } from "./StatisticsScopeBanner";
@@ -240,7 +241,8 @@ export default function ServersOverview() {
   const showActivitySection = showUserOpenVpnEvents || showUserDnsQueries;
   const showDomainsSection = vpnServerId == null && !statsExternalId && viewerIsAdmin;
 
-  type OverviewSection = "chart" | "users" | "map" | "activity" | "domains";
+  const showServersSection = showDomainsSection;
+  type OverviewSection = "chart" | "users" | "map" | "activity" | "domains" | "servers";
   const OVERVIEW_SECTION_KEY = "datagate.overviewSection";
 
   const [overviewSection, setOverviewSectionState] = useState<OverviewSection>(() => {
@@ -251,7 +253,8 @@ export default function ServersOverview() {
         raw === "users" ||
         raw === "map" ||
         raw === "activity" ||
-        raw === "domains"
+        raw === "domains" ||
+        raw === "servers"
       ) {
         return raw;
       }
@@ -273,10 +276,13 @@ export default function ServersOverview() {
   useEffect(() => {
     if (overviewSection === "activity" && !showActivitySection) {
       setOverviewSection("chart");
-    } else if (overviewSection === "domains" && !showDomainsSection) {
+    } else if (
+      (overviewSection === "domains" && !showDomainsSection) ||
+      (overviewSection === "servers" && !showServersSection)
+    ) {
       setOverviewSection("chart");
     }
-  }, [overviewSection, showActivitySection, showDomainsSection]);
+  }, [overviewSection, showActivitySection, showDomainsSection, showServersSection]);
 
   const overviewTabs = useMemo(() => {
     type Tab = {
@@ -296,8 +302,11 @@ export default function ServersOverview() {
     if (showDomainsSection) {
       tabs.push({ id: "domains", label: "Domains", Icon: FaFilter, mobilePrefix: "🌐" });
     }
+    if (showServersSection) {
+      tabs.push({ id: "servers", label: "Servers", Icon: FaServer, mobilePrefix: "🖥️" });
+    }
     return tabs;
-  }, [showActivitySection, showDomainsSection]);
+  }, [showActivitySection, showDomainsSection, showServersSection]);
 
   const [userProfileCn, setUserProfileCn] = useState<string | null>(null);
 
@@ -1068,6 +1077,8 @@ export default function ServersOverview() {
             ) : null}
           </div>
         ) : null}
+
+        {overviewSection === "servers" && showServersSection ? <ServersTab from={from} to={to} /> : null}
 
         {overviewSection === "domains" && showDomainsSection ? (
           <TopVisitedDomainsSection from={from} to={to} />

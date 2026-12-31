@@ -570,6 +570,37 @@ function mockPayload(
       serversWithStatus().vpnServerWithStatuses[0]
     );
   }
+  if (pathname.endsWith("/api/availability-check/overview")) {
+    const day = (offset: number) => new Date(Date.now() - offset * 86_400_000).toISOString();
+    const incident = (id: number, serverName: string, ageHours: number, verdict: string, deleted = false) => ({
+      id,
+      vpnServerId: id,
+      serverName,
+      apiUrl: `https://vpn-${id}.mock.local`,
+      isServerDeleted: deleted,
+      serverCreatedAtUtc: day(id + ageHours / 24),
+      startedAtUtc: day(id),
+      recoveredAtUtc: verdict === "server_down" ? day(id - 0.5) : null,
+      serverAgeHours: ageHours,
+      verdict,
+      cause: "tcp",
+      summary: "TCP 443: timed out",
+    });
+    return {
+      serversCreated: 22,
+      blockedServers: 18,
+      medianHoursToBlock: 12.2,
+      incidents: 24,
+      byVerdict: { blocked_for_probe: 20, server_down: 4 },
+      byCause: { tcp: 19, dns: 5 },
+      days: [3, 2, 1].map((n) => ({ date: day(n).slice(0, 10), serversCreated: 5 - n, blocked: n + 1, incidents: n + 2 })),
+      items: [
+        incident(1, "London 14", 3.5, "blocked_for_probe"),
+        incident(2, "Madrid 53", 6.6, "blocked_for_probe", true),
+        incident(3, "Frankfurt 30", 19.3, "server_down"),
+      ],
+    };
+  }
   if (pathname.includes("/api/open-vpn-clients/overview/summary")) {
     return {
       totals: {

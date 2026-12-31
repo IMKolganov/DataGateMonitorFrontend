@@ -87,7 +87,7 @@ type ExtremeRow = {
   extreme: SeriesExtreme | null | undefined;
 };
 
-function Card({
+export function Card({
   icon: Icon,
   title,
   value,
