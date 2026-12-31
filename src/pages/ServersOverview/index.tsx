@@ -895,7 +895,7 @@ export default function ServersOverview() {
   }
 
   return (
-    <div style={{ padding: 16, backgroundColor: "var(--bg-content)", color: "var(--text-secondary)", minHeight: "100vh" }}>
+    <div className="overview-surface" style={{ padding: 16, backgroundColor: "var(--bg-content)", color: "var(--text-secondary)", minHeight: "100vh" }}>
       <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
         <h2 className="settings-page__h2-with-icon" style={{ margin: 0 }}>
           <FaChartLine className="icon" aria-hidden />

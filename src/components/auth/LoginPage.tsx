@@ -1,3 +1,4 @@
+import { Snowfall } from "../ui/Snowfall";
 import { NewYearToggle } from "../ui/NewYearToggle";
 import React, { useState, useEffect, useMemo } from "react";
 import { Link, Navigate, useLocation } from "react-router-dom";
@@ -61,6 +62,7 @@ const LoginPage: React.FC = () => {
 
     return (
         <div className="login-container">
+            <Snowfall className="snowfall-local" />
             <div className="login-wrapper">
                 <div className="login-logo-circle"><img src="/favicon.png" alt="Logo" className="logo-icon-login" /></div>
 

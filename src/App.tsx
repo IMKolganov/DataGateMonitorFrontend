@@ -12,6 +12,7 @@ import { ToastContainer } from "react-toastify";
 import { useTheme } from "./contexts/useTheme";
 import { Header } from "./components/ui/Header.tsx";
 import Footer from "./components/ui/Footer.tsx";
+import { Snowfall } from "./components/ui/Snowfall.tsx";
 import "react-toastify/dist/ReactToastify.css";
 import "./css/ToastifyDark.css";
 import "./App.css";
@@ -126,6 +127,7 @@ function App() {
 
   return (
     <div className="app-container" data-new-year={newYear || undefined}>
+      <Snowfall />
       <Router>
         <CookieConsentProvider>
         <AdminIdleWarningModal />

@@ -1,3 +1,4 @@
+import { Snowfall } from "../ui/Snowfall";
 import React, { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
@@ -108,6 +109,7 @@ const ConfirmEmailPage: React.FC<ConfirmEmailPageProps> = ({
   if (confirmed) {
     return (
       <div className="login-container">
+          <Snowfall className="snowfall-local" />
         <div className="login-wrapper">
           <div className="login-logo-circle">
             <img src="/favicon.png" alt="Logo" className="logo-icon-login" />
@@ -128,6 +130,7 @@ const ConfirmEmailPage: React.FC<ConfirmEmailPageProps> = ({
 
   return (
     <div className="login-container">
+        <Snowfall className="snowfall-local" />
       <div className="login-wrapper">
         <div className="login-logo-circle">
           <img src="/favicon.png" alt="Logo" className="logo-icon-login" />
