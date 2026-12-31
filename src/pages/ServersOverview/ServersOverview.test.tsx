@@ -24,6 +24,7 @@ vi.mock("../../components/DateRangeFilter", () => ({
   default: () => <div data-testid="date-range" />,
 }));
 vi.mock("./StatsCards", () => ({ default: () => <div data-testid="stats-cards" /> }));
+vi.mock("./ServersTab", () => ({ default: () => <div data-testid="servers-tab" /> }));
 vi.mock("./OverviewChart", () => ({ default: () => <div data-testid="overview-chart" /> }));
 vi.mock("./GeoMap", () => ({ default: () => <div data-testid="geo-map" /> }));
 vi.mock("../../components/OverviewUsersTable", () => ({
