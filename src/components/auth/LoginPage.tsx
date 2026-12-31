@@ -46,7 +46,8 @@ const LoginPage: React.FC = () => {
     }, [location.state]);
 
     useEffect(() => {
-        if (!logoutReason) return;
+        // A live session redirects straight back into the app: nothing was signed out.
+        if (!logoutReason || isAuthenticated()) return;
         toast.info(logoutReasonMessage(logoutReason), { autoClose: 8000 });
     }, [logoutReason]);
 

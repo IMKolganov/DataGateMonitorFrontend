@@ -16,6 +16,13 @@ import {
 const ROLE_CLAIM = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role";
 /** Show warning this long before idle logout. */
 export const ADMIN_IDLE_WARNING_BEFORE_MS = 60_000;
+/** Last authenticated activity in any tab: the idle window belongs to the admin, not the tab. */
+export const ADMIN_LAST_ACTIVITY_KEY = "datagate.adminLastActivityAt";
+
+function readSharedActivityAt(): number {
+  const value = Number(localStorage.getItem(ADMIN_LAST_ACTIVITY_KEY));
+  return Number.isFinite(value) ? value : 0;
+}
 
 function readAdminIdleTimeoutMinutes(token: string): number | null {
   try {
@@ -97,6 +104,10 @@ export function startAdminIdleSession(): () => void {
 
   const performIdleLogout = () => {
     idleTimer = null;
+    if (syncSharedActivity()) {
+      armTimers(false);
+      return;
+    }
     const holdMs = warningHoldRemainingMs();
     // Same-turn coalesced timers (sleep/wake): warning was just shown, Date.now() has not advanced.
     if (warningFirstShownAt == null || holdMs > 50) {
@@ -109,10 +120,22 @@ export function startAdminIdleSession(): () => void {
     logout("idleTimeout");
   };
 
+  /** Picks up newer activity from another tab. */
+  const syncSharedActivity = (): boolean => {
+    const shared = readSharedActivityAt();
+    if (shared <= lastActivityAt) return false;
+    lastActivityAt = shared;
+    clearWarning();
+    return true;
+  };
+
   const armTimers = (resetActivity: boolean) => {
     if (resetActivity) {
       lastActivityAt = Date.now();
+      localStorage.setItem(ADMIN_LAST_ACTIVITY_KEY, String(lastActivityAt));
       clearWarning();
+    } else {
+      syncSharedActivity();
     }
 
     clearTimers();
@@ -160,6 +183,11 @@ export function startAdminIdleSession(): () => void {
     armTimers(false);
   };
 
+  const onStorage = (event: StorageEvent) => {
+    if (stopped || event.key !== ADMIN_LAST_ACTIVITY_KEY) return;
+    armTimers(false);
+  };
+
   const onPolicyChanged = () => {
     if (stopped) return;
     void fetchSessionPolicyMinutes().then((minutes) => {
@@ -173,6 +201,7 @@ export function startAdminIdleSession(): () => void {
   window.addEventListener(ADMIN_IDLE_POLICY_CHANGED_EVENT, onPolicyChanged);
   document.addEventListener("visibilitychange", onResume);
   window.addEventListener("pageshow", onResume);
+  window.addEventListener("storage", onStorage);
 
   armTimers(true);
 
@@ -195,6 +224,7 @@ export function startAdminIdleSession(): () => void {
     window.removeEventListener(ADMIN_IDLE_POLICY_CHANGED_EVENT, onPolicyChanged);
     document.removeEventListener("visibilitychange", onResume);
     window.removeEventListener("pageshow", onResume);
+    window.removeEventListener("storage", onStorage);
   };
 }
 
