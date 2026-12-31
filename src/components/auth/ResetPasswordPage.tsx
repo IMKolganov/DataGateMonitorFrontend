@@ -1,3 +1,4 @@
+import { Snowfall } from "../ui/Snowfall";
 import React, { useState } from "react";
 import { Link, useSearchParams, useNavigate } from "react-router-dom";
 import { postApiAuthResetPassword } from "../../api/orval/auth/auth";
@@ -65,6 +66,7 @@ const ResetPasswordPage: React.FC = () => {
   if (success) {
     return (
       <div className="login-container">
+          <Snowfall className="snowfall-local" />
         <div className="login-wrapper">
           <div className="login-logo-circle">
             <img src="/favicon.png" alt="Logo" className="logo-icon-login" />
@@ -85,6 +87,7 @@ const ResetPasswordPage: React.FC = () => {
 
   return (
     <div className="login-container">
+        <Snowfall className="snowfall-local" />
       <div className="login-wrapper">
         <div className="login-logo-circle">
           <img src="/favicon.png" alt="Logo" className="logo-icon-login" />
